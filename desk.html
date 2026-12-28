@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src data:;font-src data:;connect-src https://script.google.com https://script.googleusercontent.com;base-uri 'none';form-action 'none'">
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <meta name="theme-color" content="#0B1B33">
 <title>Guest Feedback for Staff</title>
 <style>
@@ -15,7 +17,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.06rem/1.4 Roboto,"Noto Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:break-word}
 header{background:var(--navy);color:#fff}
 .bar{max-width:640px;margin:0 auto;padding:0 16px;display:flex;align-items:center;gap:12px;min-height:50px;font-weight:600;font-size:.95rem}
-.bar img{height:32px}
+.bar img{height:32px}#net{margin-left:auto;font-weight:400;font-size:.9rem;text-align:right}
+#staffBar{display:flex;gap:18px;align-items:center;background:#12263f;color:#fff;padding:0 14px;font:13px system-ui,sans-serif}#staffBar span{margin-right:auto}#staffBar a,#staffBar button{border:0;background:none;color:#fff;font:inherit;text-decoration:underline;padding:8px 0}
 main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
 h1,h2{font-family:Archivo,Roboto,system-ui,sans-serif;font-weight:800;line-height:1.15;margin:0;outline:0}
 h1{font-size:1.5rem}h2{font-size:1.2rem;margin:24px 0 10px}
@@ -36,7 +39,7 @@ button:disabled{opacity:.55;cursor:default}
 .state{display:flex;flex-wrap:wrap;gap:4px 14px;font-weight:600}
 .late{color:var(--red);font-weight:700}
 .text{min-height:330px;font-size:1rem}.t{display:block}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
-.two a{min-height:50px;display:flex;align-items:center;justify-content:center;border:2px solid var(--blue);border-radius:12px;text-decoration:none;background:#fff}
+.two a,.two i{font-style:normal;min-height:50px;display:flex;align-items:center;justify-content:center;border:2px solid var(--blue);border-radius:12px;text-decoration:none;background:#fff}
 .b{width:100%;min-height:56px;border-radius:14px;padding:8px 14px;margin:0 0 10px;font-size:1.12rem;border:2px solid var(--blue);background:#fff;color:var(--blue)}
 .go{background:var(--green);border-color:var(--green);color:#fff}
 .t{border:0;background:none;color:var(--blue);text-decoration:underline;padding:10px 0;min-height:46px;text-align:left}
@@ -70,7 +73,7 @@ details>div{padding:0 0 8px}
 </style>
 </head>
 <body>
-<header><div class="bar"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALMAAABUCAQAAABjXM5CAAAQhklEQVR42u1dsZakOLK93a+dNeWuqTGfqfoE+hOoT1CazyTNNUl3PXDXg0+ATwB3vZQ7XsodL55BIEIgyKyunt2sniLPnMnKTEC6CoUiblzRXwifx59/fP3wPVAokD17I798EGvOAbTJbypYjPgO/wnz+48rNF4wJmz5CgWPF7hPp/F+x+ABVIlvDBQA/9y2/FFg9gypTcCMT5h/3jG5iwJq9bkWw/AJ87uPGoCH3sQUSgzCJ8w/wZprKGAndOs/Yf5ZxxltAmYHwCWtOceQXDT/Owc956uhjgrS0WeKGqr43fyNppKyzdmaGpoO/Rz9eVaYCyIiulGVAMrSQMSAp1453Rhk+yz9eVaYQSVDdaMiaad7lmrD9/nz9OZ5YZ4tmoTlGrqGz66kCKQoI0sFFZSRIhBoICKiIeFKPmHeeWXUMagZgUxwBrNDKATsRFeyBDJUPpMdfwSYJ6grqkiTiiAtSIUhkEf1nL14fpjnVxWgvFEegT5Qx65iGoBPmH/opQhkhMVmhGDJZVgIcwb+9ixB3Ee05sWWSxHuZSv38meEcSosru94fXtS4lNDQcHDYwSgQvbncIFCwXnhiAYGHi0uAHqMMIFOAhQMDAwUFBRqXN7cDg0LDQ2H8zv57KcM5K7CDw+UCZdRCqs1IuQrRDBXEUhTFS2ZRMOb22GooYE66mig7n0B4tcntOQy2ONkkZL+7JmV8wA0cxkegAWg+HcKgIUVV/HocX5DCzIUqFByOWG6Q/meiuPzOQ2P77BcFQE8HM5M3k9/TXSRAlDiAi/A1QLYGgoZPBxG/u9RiHNkSRbbo2AX9kvADPToA3hTXcSsWDkHDUALBs7BwwLwfJ7D6QfunCGHOajFlBjR/gjUz7kErstOPtiaYhdgA6DTcYFGLhxLhgwO7UN1lWkeaBjoZCVGiU8zGPSo31qveVaYt6zy3M0RwCVM7BnkHgMUF2cVKmguAhy5jCkS0RyJxG5CDmLLDmj+RQ6D+m2lhI8hIFAYGFaHF3YjJbsShwtaNMGWHVxYumbwRtQbqHPk0SIZlxAcmnDvE0ZkKMJVp0/btwSIH0WnUXKsDPR4DSBOkXUWIAcvUgYKHk44G49ayGkmpZIHoDCih4uimRMcgBwFw+8xoodCznNkvvuI+lE//fwwKxg4+GDPwIgLegbJRNKuORIwwo6X68ywaJTQDNYEvlxMT8HuM+TsThSAEQ4Onh3NDHaP9pEo5tlhtrAwGPGCDF3krT0vXnEEArZwHRQcsU2P6GEDyBf0DPvs108r0GTUruDQogVgkPOMUfCPQP3MMCtU7HFPqAHkqDY6DYiIegK+R48RHhZF8Oext/YM2RkOim12svZLwoPb4OPnwezRw8EgQ3bo/T8EzAoNu4MJZPDClyVCvyX8kx5Yw8JCATgF614cyBkKOTsABDvdC/cUrwXTe48aNeeLJgjM6p0rPDXMGTp4jDivlhkTbFrBo0Ub0moDh9eVTWlYKJzY/cwWXaMPmebkSMYHI2EFzcCehDMyMMgBXPaAfmZr1pxcx+DbMIVH1AAKGGY4NLArwc2Da/C4wLM3nh3A2w+ddC8K53Q8/eUDqfUVLAoojAyxg0UeZWjTsrYmiQwsD4VCjxpABcVp889U3xXIE4sow2yBB5PS/+6RI+clp0WNkfkHzZxdi5bzwFjrrGAZfgXHuVsFg/btCfPhYZAFJ3TZRtNfaPKBPVqORVMTxPBqq9C/mThRUO+WeGsGyzCMmv2xgoYLNGfFTMdsz1MUoTnsatmYLAq0wuL1XdnuUQ80MqgNG7JhPb4Q0PF4e7Q4J265ZGAevz1oAwsZowFOkH/cVWRQ8HwthxGGKc6CV/0Le+eBPe4LFLLAezj0Yb5qNOhx5m+nqGFvQ0XOi51Gu8v36RA2QiTjclgDzFbkQN8TLrwLQdTlYXK8EpLvES8/DHHGzIOHZz984ejAQWGAgsNvApgmkD2Ko+k+mqU5Mo47qrt9WniS74dE0ZwpamQiHVcySPyGWB1sNhdUIuJ8nJWS9jG+G2KHGhlyIFnRMzx7FBRXAzOM4bXlsqeBKO9qo1uG2d9xerPTGdHy/NXQ8NAokU+e+hsnriqs1pdNJ1SCkHycuvwRmHXwqj4Q6RPIZ4ABnWslKsTRPmR89S756UXWaBLcHKJ2+w1Beu+YB1YFuPMZ5uWWM7e1thXJGbzdmt/ml2cbduiZrpnzuxFtFP8i5G+TqTjm01LDpjZWOd6FeTa/t+1sUTwDo5n0jS9ohIvoV90+tmUdliY5DH7HsufIRfFi5hN+roVLdG2+es3fTXurcpwxsn3ngaLXOIcE3TLNMw/JzD2MDxjBuFNP2TcRG3gOh1GQ/yuxyVocpYQ8sEno2xpx5o2aUGY34lMVaY+76IyKzDsK85psJLWllejWCNEXrYS8iwzhnvh3eFA2UyXa0Uy9j7XERETdSpJNuzAXQYkplZolA3BL6CMq7ug16rZNChQLsg/KtFR0/wXmqQ0d5ZRRRqX4VUEgLVTSk3y3pILy6J5W9EBTTgWVZHdUSA1rUjPKyIoedmmYY+urdtWWli1DkyJNdtWJpetdZBtXyvmMYqWKkzKUtwoPq5W9XinjjlfRdW9Cgj630Kzku0RdsPCMYdbUREO53UWQ8++Woe+kRHgt2F53+roD89TILNmJaaCuqzmgiegWTdE8UgRpKiknHc2fWHNvqKKBrtRt9MuaOurC/bPQwhtpUlRQwaZjI3X0LG1MHYVwfbfkb65R7xtuaR52zGhpaCmYS9Ex2nEaGYNjqKGKO1FEAzWsrmZ5oHLqqOQzqoR1bbuz3lGyJ0ccos0Shs+1wkQWuW4pfj8NdEE2smsbQTXBZclSJczJRPfWpMQ+gqV3OzB3m/0fW6+d89+NgHIBKhfS2EJ48jLYUL4aRh2utT2yzYCvXdv06qJFbWpNzp0dVu6lFL8n6sLVVAD/thr6MjFvh+jeZZgtOlpku7SGzohkZS/kcVwn05G2YUwmAssZNlTW5gzMhUBuP40xQCjnL4FffpgSTdUMoOGkv02kSksLT+L9UjcvRFg5ipR8eW9CKy4ACk7gZwZb9O2r6PQcmc4yVwMDoA95oYoiygsUSk5nUp1wq860aKECnd6ufqU2ELgoJ9RJ8NMp0dzOM07oMWLEOfRB3s+FBNytan0z/6FE8StOw12IyudrvKDFiBE1Xrd9+La6QcldaMMlerT8qY4yxDN6ZNBwQlUmO+o34f8rM8aj4K5c0honznimn3RgCCebmcE/yjxncOoHstN+h8tYtEbr33hOXGTWPAZ411yHmmFW4QZlcBazTfdBGqhWiXi/aWAK5rgD7cFE94FDmCrMJ7biubOvXLzPNnMrvrtOlEwn23KRNfsdzsVtSlFbmmEMQyGzZil/d1KjJGGeqLuc7TYLKTTQs12pBHtnBOV4lGIvibYJFiHFKpJb6YP1VuHbyel49Ls6Y3+Y/MZrwdF5y3Dr3b7IoViYZ+ncHMZlHfq2gm+CWSELS4cXF9UCGI2CaZytP01b86QQUgdD4VfXWehKMM98xEW4qOOLymPiTjRvkVi30B/Avl818ZGBADa0tIfjeopOW/Ps3DUQFPN91AETJn2Ghs9qWbmTCy1ECua5IZ59uYmkgmrHrka23fFgam85somUn0uwl1A5KcKSlV49lvuqN7GLBTvbPhRcFXJhIpC53rCJledAO18lKCZ8b0ReWEb54hxz5tEV4oS0WmVd1WbLWbmbMhUJIukW7l5wftfs7AQfRFyrdzmSkjOKLsG5LFmqXqG1/U32FcueDQSicVnk4ollQglqjjZGYQEL+ajidRYqnHGK4olT8MJqU/SJbbZf2WoqypYLcMH/XxcpLiuRV3rFUSvyVSfWmMXfFwnk5hiNjy3MTnSpT3DLk2IdUfSb6gTCVEWQsGzr4peDaS+99bhxL0eLmVllAskgaycykX/3Ub9TUbuDD0vyuLtaqK+iU0tYNzepTyYF2YMlq6VD5m65SidnDUJA5Ve/TFVyfAIonzSUeCjzTXyy2LLaSYaMwEofRDoJmLHKivrEtDLJiBUib0pZ8/6Ckiet2Gyi1HUH28MyUcr9xO5O5gDrHDNPzLRiBbIJjkIlBnc+x0inoVeNmpPnNtHwLNmd+bsi+sZtfmU20YdNXsscRLb3YY6r49KSu+jvxYFIQe+suxj5aWHzXctIuTJ9c4nKadlK3VKKdkSxhYm4YZV4gAiREn+ZiOa/rfizeWf1wovJa6roqkNgbeMrG+qiQpbdKZfJiOkq+LxrYH+LFdFqCOKTue5Rrc7LIoYyJyPKbN2KgJ2jKsWPCRLUcty5TBB7XYJinHhYE1HbmszmslNIttCCNqpM6ETFYljdp9itt11p2N2qfg2DOUTbka/ivezrbYd6XcLOjPaOJrSijM4cBJ0fAty4c1bwyTaKAC2VVFFDHVWr5t0EhF0EcxbGWK0GYWnqEJH33SGfHBduBxqoXBVMr2H+ZMkCgdzlbXdgvoZayx7Mt1X9Rq1MZq5w6gUZRDfrHqwo5zvPZYknfSZSi3KnwjwIZzS3ZKCK8gOYY/rfbtKKaYhsBOKVKzYF3WgIjkjWSiwVlG/q3HLm5mTJUpYoBMcV9Bs1ZJj+v9JADRXfoAJJ/bjso8WrWEcdet6j5NGHfdIyRZ922hWCipn1Ei4wZz7sGzlWKdlVdFIJpY/sR42WxbAOY1CE1DuCWyXiCp0MVXX0WEEDI0jWaQuSgYYT2z1H/DYvou+RkS/cnD+MhpeYQwfB1o8f3Yahq1mvaTC8URo5QLHSzsGG5KoS+/00Bh6mMeqnQbHhlw+O92wmvg+W2xBB731oqkokvmo1qI+rhF4jQnN5cIQJ7XQ7D+B2kcDs7vHxnq2vDmbXYzDngrOQwC1zT91lAn1EhdoVJfwLwIxNsl1vkuR7MOvkFfXm3T36s4Di5CY/PuejwTxTRh4vqOEw4pWZF/0Ac3IE4/TptGQqaJShCq8FhZCjQhH2AkxP8RhxwevxXT+eNc+gepzwG15C2m0PCK81oCZyQBNJ4JhA1XBQaOCgUGKSBUx1mBIZLN/PomWiU/P97JHb+Hgw18EfxjGNXXHkRzArnvQVGobJ8Lb3SWyb4YwaZygYZPiOE8dUGUb0uPCO1mzF6OhfCWbHcX4p4meNLqoZPgJzDoNXZthqOGgYdBzL18H9ZJwP1Oyw5i09fXji0rIol7/WEnjh/dINGhTIUYmHQJzueGaFiqf3lF70DKNnMD0aSCW/FumIB3DCvLPMYxbx5BzljAf2TB/zVST4iNvd5ykqaignRZV4inkhHn9pCVRRRoZrj9NjYMHP0TWBGWwoJ1BFhjLKqaGK0+sP9By6Ry36BRdOoae88oKXjcZoG8pNiifPmzLjCGXyzTWyEIsszw3zyMU/cdPDAHCwsBjxmtjA/xOzwGfw0epNm3A0xwkOBiMytLyYtsJnu6DzmGQxNUqcYeFg4eHRYOS9hTUKZmbuDS/+5x/40Mcf8PD448Ff5yGtyfAv/AMOBn8XNNf/oscf0Bjxd2YwNFr8jv/Dv3GCh8e/8Dv+hn/CAfgDPX5/7MZf/lL/XmDJu2QVBvSoUcDjzHu6/9TjrwWzRocTPAp+4MN/7PjyF/vXLw0KeBakfcL8qx3/D5eq+ZzQrpg9AAAAAElFTkSuQmCC"><span>Guest feedback, staff</span></div></header>
+<header><div class="bar"><img alt="" src="data:image/png;base64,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"><span>Guest feedback, staff</span><span id="net" role="status"></span></div></header>
 <!--DEMO-->
 <main>
 <div id="msg" class="msg" role="status" aria-live="polite" hidden></div>
@@ -78,35 +81,71 @@ details>div{padding:0 0 8px}
 </main>
 <script>
 var ENDPOINT='https://script.google.com/macros/s/AKfycbw11RYvLFbJTEphPbbpzri3RvpIVdH6XSZAi_j_8jTvJOlqRmq2_9xglfUxT8XYc_o/exec',PORTAL='mjsr-guest-feedback';
-var $=function(i){return document.getElementById(i)},app=$('app'),busy=false,L={},data=null,tab='my',cut='open',find='',days=7,item=null;
+var $=function(i){return document.getElementById(i)},app=$('app'),busy=false,L={},data=null,tab='my',cut='open',find='',days=7,item=null,turn=0,asking=null,pressed=null,old=false;
 /* one request. The button in the email carries its own key. The list needs the staff sign-in. */
 function to(h){if(window.DEMO_API){window.DEMO_AT=h;start()}else location.hash=h}
-function api(b){
- if(window.DEMO_API)return window.DEMO_API(b);
- var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},40000),send=function(x){return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(x),signal:c?c.signal:undefined}).then(function(r){return r.json()})};
- return(b.key?send(b):sign().then(function(){clearTimeout(t);return Staff.post(ENDPOINT,b)})).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}
-var signing=null;
-function sign(){return signing=signing||new Promise(function(ok,no){var s=document.createElement('script');s.src='/mjsr-staff-login/signin.js';s.onload=function(){Staff.ready(PORTAL).then(ok,no)};s.onerror=function(){signing=null;no()};document.head.appendChild(s)})}
+function post(b){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},40000);
+ return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b),signal:c?c.signal:undefined}).then(function(r){return r.json()}).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e})}
+function api(b){if(window.DEMO_API)return window.DEMO_API(b);if(b.key)return post(b);
+ return pass().then(function(p){return post(Object.assign({pass:p},b))}).then(function(r){if(!r.signin)return r;refused=mem.pass;mem.pass='';return pass().then(function(p){return post(Object.assign({pass:p},b))})})}
+/* ======== what this phone remembers, so the page opens at once ========
+   The pass of the staff sign-in (it ends after one hour) and the last list, for 12 hours. Never a private item or a guest's number.
+   It is kept where the sign-in is kept: on a shared computer it goes when the tab closes. After a sign out, or for another person, it is thrown away. */
+var MEM='mjsr_desk',mem={},signing=null,refused='',who='';
+function box(){try{return sessionStorage.getItem('mjsr_staff_key')?sessionStorage:localStorage}catch(e){return null}}
+function key(){try{return sessionStorage.getItem('mjsr_staff_key')||localStorage.getItem('mjsr_staff_key')||''}catch(e){return''}}
+function mark(){return key().slice(-24)}
+/* is this pass from the person who is signed in on this phone now? */
+function owns(p){return!!p&&key().split('|')[0]===p.split('|')[1].toLowerCase().replace(/[^a-z0-9]/g,'')}
+function forget(){mem={};try{sessionStorage.removeItem(MEM);localStorage.removeItem(MEM)}catch(e){}}
+function recall(){try{mem=JSON.parse(box().getItem(MEM))||{}}catch(e){mem={}}if(!mark()||mem.mark!==mark()||!owns(mem.pass))forget()}
+function keep(){var m=mark();if(window.DEMO_API||!m||!data||!owns(mem.pass))return;var f=function(l){l=l&&l.filter(function(x){return!x.secret});return l&&l.filter(function(x){return x.open}).slice(0,60).concat(l.filter(function(x){return!x.open}).sort(function(a,b){return b.at-a.at}).slice(0,20))};mem.mark=m;mem.at=Date.now();mem.data={ok:true,me:data.me,my:f(data.my),watch:f(data.watch),all:f(data.all),now:data.now};try{box().setItem(MEM,JSON.stringify(mem))}catch(e){}}
+function pass(){
+ /* somebody signed out or in as another person in another tab: start again, so nothing is saved under the wrong name */
+ if(mem.mark&&mem.mark!==mark()){forget();location.reload();return new Promise(function(){})}
+ if(mem.pass&&mem.mark===mark()&&Number(mem.pass.split('|')[3])-Date.now()>12e4){who=mem.pass.split('|')[1];bar(who);return Promise.resolve(mem.pass)}
+ return sign().then(function(){return Staff.ready(PORTAL)}).then(function(c){return c.pass===refused?Staff.pass(true):c.pass}).then(function(p){var n=p.split('|')[1];if(who&&n!==who){forget();location.reload();return new Promise(function(){})}who=n;mem.pass=p;if(owns(p))mem.mark=mark();bar(p.split('|')[1]);return p})}
+function sign(){return signing=signing||new Promise(function(ok,no){var s=document.createElement('script');s.src='/mjsr-staff-login/signin.js';s.onload=ok;s.onerror=function(){signing=null;no()};document.head.appendChild(s)})}
+function bar(name){if($('staffBar'))return;var d=el('div','','',[el('span','',name),el('a','','My portals'),btn('Sign out','',function(){forget();[function(){return sessionStorage},function(){return localStorage}].forEach(function(f){try{f().removeItem('mjsr_staff_key')}catch(e){}});location.reload()})]);d.id='staffBar';d.childNodes[1].href='/mjsr-staff-login/';document.body.insertBefore(d,document.body.firstChild)}
 /* all guest words go in as plain text, never as HTML */
 function el(t,c,x,k){var e=document.createElement(t);if(c)e.className=c;if(x!=null&&x!=='')e.textContent=x;(k||[]).forEach(function(n){if(n)e.appendChild(n)});return e}
-function btn(x,c,f){var b=el('button',c,x);b.type='button';b.onclick=f;return b}
-function say(x,k){var m=$('msg');m.className='msg '+(k||'');m.textContent=x||'';m.hidden=!x}
+function btn(x,c,f){var b=el('button',c,x);b.type='button';b.onclick=function(){pressed=b;f.call(b)};return b}
+/* lost: a change that was not saved after the person left the item. It stays until the next change. */
+var lost='';
+function say(x,k){var m=$('msg');if(lost){x=lost+(x?' '+x:'');k='bad'}m.className='msg '+(k||'');m.textContent=x||'';m.hidden=!x}
 function put(){app.textContent='';[].slice.call(arguments).forEach(function(n){if(n)app.appendChild(n)})}
+function net(x){$('net').textContent=x||''}
 function wait(on){busy=on;document.querySelectorAll('main button').forEach(function(b){b.disabled=on})}
-var WHY={link:'This button does not work any more. Please open the newest email, or your list.',gone:'This item is not in our records.',private:'This item is private.',signin:'Please sign in to see this item.',busy:'The system is busy. Please tap again.'};
-function go(b,then,again){
- if(busy)return;wait(true);say(b.op==='act'?'Saving...':'Loading...');
- api(b).then(function(r){wait(false);if(r.ok){say('');then(r);return}if(r.error==='signin'&&L.key){to('i='+L.ref);return}say(WHY[r.error]||r.error||'Something went wrong. Please tap again.','bad');if(again&&!app.firstChild)put(btn('Open my list','b',function(){to('')}))},
- function(){wait(false);say(b.op==='act'?'Not saved. Check your internet, then tap again. Your note is still here.':'Could not load. Check your internet.','bad');if(!app.firstChild)put(btn('Try again','b',start))});
-}
+var WHY={link:'This button does not work any more. Please open the newest email, or your list.',gone:'This item is not in our records.',private:'This item is private.',signin:'Please sign in to see this item.',busy:'The system is busy. Please tap again.',error:'Something went wrong. Please tap again.',unknown:'Something went wrong. Please tap again.'};
+function why(r){return WHY[r.error]||r.error||WHY.error}
+/* Answers can come in another order than we asked. An older list never replaces a newer one. */
+var sent=0,got=0;
+function took(l,n){if(!l||n<=got)return false;got=n;data=l;old=false;keep();return true}
+function again(x,f){say(x,'bad');$('msg').appendChild(btn('Try again','b',f))}
 /* ======== one item ======== */
 function auth(b){b.action='gfDesk';b.ref=L.ref;if(L.key){b.key=L.key;b.who=L.who}return b}
-function openItem(){go(auth({op:'open'}),function(r){show(r)},true)}
-function act(to,more){var b=auth({op:'act',to:to,note:$('note')?$('note').value:''});for(var k in more)b[k]=more[k];go(b,function(r){show(r);data=null},false)}
+/* what we already have is on the screen at once. The full item, with the guest's number, follows. */
+function openItem(){
+ var me=++turn,v=!L.key&&data&&data.views&&data.views[L.ref],x=!L.key&&!v&&data&&[].concat(data.all||[],data.my||[],data.watch||[]).filter(function(y){return y.ref===L.ref})[0];
+ if(v)show({me:data.me,item:v});else if(x)show({me:data.me,item:Object.assign({part:true,people:[],like:[],history:[],keys:{},who:data.me.name,mine:x.owner===data.me.name},x)});else put(btn(L.key?'Open my whole list':'Back to the list','t',function(){to('')}),el('p','','Loading...'));
+ load(me,!!(v||x))}
+/* here: something of this item is on the screen already. It stays when the answer does not come, with the note that was typed. */
+function load(me,here){
+ var n=++sent,retry=function(){say('');load(turn,here)};net('Loading...');
+ api(auth({op:'open'})).then(function(r){took(r.list,n);if(me!==turn)return;net('');if(r.ok)return show(r,true);if(r.error==='signin'&&L.key)return to('i='+L.ref);if(r.error==='busy'||r.error==='error')return again(why(r),retry);say(why(r),'bad');put(btn('Open my list','b',function(){to('')}))},
+ function(){if(me!==turn)return;net('');again(here?'Could not load all of it. Check your internet.':'Could not load. Check your internet.',retry)})}
+function act(to_,more){
+ if(busy)return;var b=auth({op:'act',to:to_,note:$('note')?$('note').value:''}),me=++turn,ref=L.ref,k,p=pressed,was=p&&p.textContent;for(k in more)b[k]=more[k];
+ lost='';wait(true);say('');net('Saving...');if(p)p.textContent='Saving...';
+ var back=function(){net('');wait(false);if(p)p.textContent=was};
+ api(b).then(function(r){if(took(r.list,++sent))asking=null;if(me!==turn){if(!r.ok){lost=ref+' was not saved. '+why(r);say('')}else if(!L.ref&&tab!=='num')paint();return}back();if(r.ok)return show(r);if(r.item)show(r,true);say(why(r),'bad')},
+ function(){if(me!==turn){lost=ref+' was not saved. Check your internet, then open it again.';return say('')}back();say('Not saved. Check your internet, then tap again. Your note is still here.','bad');if(item&&item.wait)$('msg').appendChild(btn('Load the number again','b',function(){say('');load(turn,true)}))})}
 function linkTo(ref,x){return btn(x,'t',function(){var k=item.keys[ref];to(k&&L.key?'i='+ref+'&w='+encodeURIComponent(item.who)+'&k='+k:'i='+ref)})}
 function drop(name,kids){var d=el('details','','',[el('summary','',name),el('div','','',kids)]);return d}
 function pick(id,name,list){var s=el('select');s.id=id;list.forEach(function(o){var x=el('option','',o[1]);x.value=o[0];s.appendChild(x)});var l=el('label','',name);l.htmlFor=id;return[l,s]}
-function show(r){
+/* quiet: the same item again with the newest facts. What the person typed or opened stays. */
+function show(r,quiet){
+ var typed={},at=scrollY,on=document.activeElement&&document.activeElement.id;if(quiet&&item&&r.item&&item.ref===r.item.ref){if(JSON.stringify(item)===JSON.stringify(r.item))return;['note','to','type','about'].forEach(function(i){if($(i))typed[i]=$(i).value});typed.open=[].map.call(document.querySelectorAll('main details'),function(d){return d.open&&d.firstChild.textContent.split('(')[0]})}else quiet=false;
  if(r.moved!==undefined){put(btn('Open my list','b',function(){to('')}));say(r.moved||'This item moved to somebody else.','good');return}
  var v=item=r.item,o=v.open,h=el('h1','',v.type+' '+v.ref);h.tabIndex=-1;
  var said=el('p','said',v.words);said.dir='auto';
@@ -115,11 +154,12 @@ function show(r){
    el('p','state','',[el('span','',v.owner==='No owner'?'No owner':v.mine?'You have it':v.owner+' has it'),el('span','',v.status+(v.result?', '+v.result.toLowerCase():'')),v.due?el('span',v.late?'late':'',v.due):null,v.secret?el('span','','Private'):null])])]);
  if(v.words.length>420)said.classList.add('long');
  var out=[L.key?null:btn('Back to the list','t',function(){to('')}),card];
+ if(v.part){put.apply(null,out.concat(el('p','','Loading the rest...')));scrollTo(0,0);return}
  if(v.same)out.push(el('div','msg','This is the same as '+v.same+'. The work is done there.'),linkTo(v.same,'Open '+v.same),r.me.viewer?null:btn('Not the same? Separate it','t',function(){act('apart')}));
  if(v.back)out.push(el('div','msg','This problem came back after we closed '+v.back+'.'),linkTo(v.back,'See what we did then'));
- if(v.contact){var c=v.contact,tel=/^[+0-9 ()-]{7,}$/.test(c),n=c.replace(/[^+0-9]/g,''),w=n.replace(/^\+|^00/,'').replace(/^0/,'92'),hi='Hello, this is Malam Jabba Ski Resort. Thank you for your feedback'+(v.topicName?' about '+v.topicName:'')+'. ',A=function(t,u){var a=el('a','',t);a.href=u;a.rel='noreferrer';return a};
+ if(v.contact||v.wait){var c=v.contact||'loading...',tel=/^[+0-9 ()-]{7,}$/.test(c),n=c.replace(/[^+0-9]/g,''),w=n.replace(/^\+|^00/,'').replace(/^0/,'92'),hi='Hello, this is Malam Jabba Ski Resort. Thank you for your feedback'+(v.topicName?' about '+v.topicName:'')+'. ',A=function(t,u){var a=el('a','',t);a.href=u;a.rel='noreferrer';return a};
   out.push(el('section','card','',[el('div','in','',[el('p','',v.reply==='Wanted'?'The guest wants a reply: '+c:'Guest: '+c),
-   el('div','two','',tel?[A('Call','tel:'+n),A('WhatsApp','https://wa.me/'+w+'?text='+encodeURIComponent(hi))]:/^\S+@\S+$/.test(c)?[A('Write an email','mailto:'+c+'?subject='+encodeURIComponent('Your feedback to Malam Jabba Ski Resort')+'&body='+encodeURIComponent(hi))]:[]),
+   el('div','two','',v.wait?[el('i','','Call'),el('i','','WhatsApp')]:tel?[A('Call','tel:'+n),A('WhatsApp','https://wa.me/'+w+'?text='+encodeURIComponent(hi))]:/^\S+@\S+$/.test(c)?[A('Write an email','mailto:'+c+'?subject='+encodeURIComponent('Your feedback to Malam Jabba Ski Resort')+'&body='+encodeURIComponent(hi))]:[]),
    v.reply==='Wanted'?btn('I replied to the guest','b',function(){act('replied')}):null,v.reply==='Wanted'?btn('Could not reach the guest','t',function(){act('lost')}):v.reply?btn('Not done? The guest still wants a reply','t',function(){act('want')}):null])]))}
  else if(v.locked)out.push(el('div','msg',v.reply==='Wanted'?'The guest wants a reply.':'The guest left a contact.'),btn('Sign in to see the number','b',function(){to('i='+v.ref)}));
  else if(v.reply==='Wanted')out.push(el('div','msg','The guest wants a reply. Only the owner sees the contact.'));
@@ -140,19 +180,29 @@ function show(r){
  }
  out.push(el('h2','','What happened'),el('ol','log','',v.history.map(function(x){return el('li','','',[el('div','small',x.t+', '+x.who),el('div','',x.what.charAt(0).toUpperCase()+x.what.slice(1)),x.note?el('div','','"'+x.note+'"'):null])})));
  if(L.key)out.push(btn('Open my whole list','t',function(){to('')}));
- put.apply(null,out);if(r.say)say(r.say,'good');scrollTo(0,0);try{h.focus({preventScroll:true})}catch(e){}
+ put.apply(null,out);
+ if(quiet){['note','to','type','about'].forEach(function(i){if(typed[i]&&$(i))$(i).value=typed[i]});document.querySelectorAll('main details').forEach(function(d){d.open=typed.open.indexOf(d.firstChild.textContent.split('(')[0])>=0});if(on&&$(on))$(on).focus({preventScroll:true});scrollTo(0,at);return}
+ if(r.say)say(r.say,'good');scrollTo(0,0);try{h.focus({preventScroll:true})}catch(e){}
 }
 /* ======== the list ======== */
 function row(x,who){var b=el('button','row '+x.type,'',[el('span','',[x.ref+' '+x.type,who?x.owner:'',x.place==='No board'?'':x.place,x.secret?'Private':''].filter(Boolean).join(', ')),el('b','',x.words.length>110?x.words.slice(0,110)+'...':x.words),
   x.due?el('span',x.late?'late':'',x.due):x.closed?el('span','',(x.result||'Closed')+', '+x.closed):x.same?el('span','','Same as '+x.same):null,
-  x.last?el('span','',x.last.who+', '+x.last.t+': '+(x.last.note||x.last.what)):x.open?el('span','',x.seen.length?'Opened by '+x.seen.join(' and '):'Nobody has opened it yet'):null,x.reply==='Wanted'?el('span','','The guest wants a reply'):null]);
+  x.last?el('span','',x.last.who+', '+x.last.t+': '+(x.last.note||x.last.what)):x.open?el('span','',x.seen.length?'Opened by '+x.seen.filter(function(n,i,l){return l.indexOf(n)===i}).join(' and '):'Nobody has opened it yet'):null,x.reply==='Wanted'?el('span','','The guest wants a reply'):null]);
  b.type='button';b.querySelector('b').dir='auto';b.onclick=function(){to('i='+x.ref)};return b}
 function part(t,l,who){return l.length?[el('h2','',t+' ('+l.length+')')].concat(l.map(function(x){return row(x,who)})):[]}
 var R={Urgent:0,Normal:1,Low:2},byDue=function(a,b){return(b.open&&b.type==='Danger')-(a.open&&a.type==='Danger')||b.late-a.late||R[a.urgency]-R[b.urgency]||a.at-b.at},isNew=function(x){return x.open&&!x.late&&x.status==='New'};
-function lists(){if(tab==='num')return numbers();if(data)return paint();app.textContent='';go({action:'gfDesk',op:'list'},function(r){data=r;paint()},false)}
-function tabs(){if(!data||!data.me.boss&&!data.me.viewer)return null;var d=el('div','tabs');[['my','My list'],['all','Everyone'],['num','Numbers']].slice(data.me.viewer?1:0).forEach(function(t){var b=btn(t[1],'',function(){tab=t[0];data=null;say('');lists()});b.setAttribute('aria-pressed',tab===t[0]);d.appendChild(b)});return d}
+/* the list we have is shown at once, and the newest one follows by itself */
+function lists(){var me=++turn;if(data)paint();else{app.textContent='';put(el('p','','Loading...'))}fetchList(me)}
+function fetchList(me){
+ if(!asking){asking=api({action:'gfDesk',op:'list'});asking.n=++sent}
+ var a=asking,done=function(){if(asking===a)asking=null};net(data?'Checking for new...':'');
+ a.then(function(r){done();if(!r.ok){if(r.error!=='busy'&&r.error!=='error'){forget();data=null}if(me!==turn)return;net('');say(why(r),'bad');if(!data)put(btn('Try again','b',start));return}
+  var same=data&&!old&&JSON.stringify([data.my,data.watch,data.all,data.numbers])===JSON.stringify([r.my,r.watch,r.all,r.numbers]);var fresh=took(r,a.n);if(me!==turn)return;net('');if(!fresh||same)return;if(tab==='num'&&reading())return net('New items came. Tap Numbers.');paint()},
+ function(){done();if(me!==turn)return;net('');say(data?'Could not check for new items. This list is from '+data.now+'.':'Could not load. Check your internet.','bad');if(!data)put(btn('Try again','b',start))})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!L.ref&&data&&!busy&&!window.DEMO_API)fetchList(turn)});
+function tabs(){if(!data||!data.me.boss&&!data.me.viewer)return null;var d=el('div','tabs');[['my','My list'],['all','Everyone'],['num','Numbers']].slice(data.me.viewer?1:0).forEach(function(t){var b=btn(t[1],'',function(){tab=t[0];say('');lists()});b.setAttribute('aria-pressed',tab===t[0]);d.appendChild(b)});return d}
 function paint(){
- if(data.me.viewer&&tab==='my'){tab='num';return numbers()}
+ if(data.me.viewer&&tab==='my')tab='num';if(tab==='num')return numbers();var typing=document.activeElement&&document.activeElement.id==='find';
  var out=[tabs()],hot=function(x){return x.open&&x.type==='Danger'},cool=function(x){return!hot(x)},red=data.my.concat(data.watch).filter(hot).sort(byDue),m=data.my.filter(cool).sort(byDue),mine=data.my.filter(function(x){return x.open}).length;
  if(tab==='my'){
   var late=m.filter(function(x){return x.late}),fresh=m.filter(isNew),work=m.filter(function(x){return x.open&&!x.late&&x.status!=='New'}),done=m.filter(function(x){return!x.open}).sort(function(a,b){return b.at-a.at}).slice(0,20);
@@ -166,16 +216,18 @@ function paint(){
   var fill=function(){var q=find.toLowerCase(),s=a.filter(function(x){return q?JSON.stringify([x.ref,x.owner,x.words,x.title,x.place,x.type,x.last]).toLowerCase().indexOf(q)>=0:F[cut][1](x)});if(cut==='done'||q)s=s.slice().sort(function(x,y){return y.at-x.at});box.textContent='';s.slice(0,100).forEach(function(x){box.appendChild(row(x,true))});if(!s.length)box.appendChild(el('p','','Nothing here.'))};
   i.oninput=function(){find=i.value.trim();fill()};out.push(c,l,i,box);fill();
  }
- put.apply(null,out);
+ put.apply(null,out);if(typing&&$('find')){$('find').focus({preventScroll:true});$('find').setSelectionRange(find.length,find.length)}
 }
 /* ======== the numbers ======== */
-function numbers(){app.textContent='';go({action:'gfDesk',op:'numbers',days:days},function(r){data=r;paintNumbers(r.numbers)},false)}
+/* the manager is changing the summary or looks at an open number: leave it */
+function reading(){var t=$('sum');return!!t&&(t.value!==t.defaultValue||!!document.querySelector('.refs:not([hidden])'))}
+function numbers(){if(data.numbers)paintNumbers(data.numbers[days]);else put(tabs(),el('p','','Loading...'))}
 function paintNumbers(N){
  var c=el('div','chips');[[7,'7 days'],[30,'30 days'],[90,'90 days']].forEach(function(d){var b=btn(d[1],'',function(){days=d[0];numbers()});b.setAttribute('aria-pressed',days===d[0]);c.appendChild(b)});
  var by={};data.all.forEach(function(x){by[x.ref]=x});
  function line(name,val,how,refs,warn){var box=el('div','refs');box.hidden=true;var b=el('button','num'+(warn?' warn':''),'',[el('b','',name),el('strong','',String(val)),el('span','',how)]);b.type='button';b.setAttribute('aria-expanded','false');
   b.onclick=function(){box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));if(!box.firstChild)refs.length?(refs.forEach(function(r){if(by[r])box.appendChild(row(by[r],true))}),refs.some(function(r){return!by[r]})&&box.appendChild(el('p','small',refs.filter(function(r){return!by[r]}).length+' private, only for managers.'))):box.appendChild(el('p','','None.'))};return[b,box]}
- var t=el('textarea','text'),l=el('label','','Summary for the CEO. Read it, change it if you want, then copy'),cp=btn('Copy the summary','b',function(){var ok=function(){cp.textContent='Copied'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,man);else man();function man(){t.select();try{document.execCommand('copy');ok()}catch(e){}}});t.id='sum';l.htmlFor='sum';t.value=N.text;
+ var t=el('textarea','text'),l=el('label','','Summary for the CEO. Read it, change it if you want, then copy'),cp=btn('Copy the summary','b',function(){var ok=function(){cp.textContent='Copied'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,man);else man();function man(){t.select();try{document.execCommand('copy');ok()}catch(e){}}});t.id='sum';l.htmlFor='sum';t.defaultValue=N.text;
  var out=[tabs(),c,el('section','card','',[el('div','in','',[l,t,cp])]),el('h2','',N.from+' to '+N.to),el('p','small','Tap a number to see its items.')];
  var add=function(p){out.push(p[0],p[1])};
  add(line('Received',N.received.length,N.types.map(function(t){return t.type+' '+t.n}).join(', ')+(N.joined.length?'. '+N.joined.length+' told us the same as another':'')||'Messages with something to read or do',N.received));
@@ -190,7 +242,9 @@ function paintNumbers(N){
  put.apply(null,out);t.style.height=t.scrollHeight+6+'px'}
 /* ======== start ======== */
 function start(){
- var o={};(window.DEMO_AT!=null?window.DEMO_AT:location.hash.slice(1)).split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))}catch(e){}});L={ref:o.i||'',who:o.w||'',key:o.k||''};say('');app.textContent='';busy=false;scrollTo(0,0);
+ var o={};(window.DEMO_AT!=null?window.DEMO_AT:location.hash.slice(1)).split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))}catch(e){}});L={ref:o.i||'',who:o.w||'',key:o.k||''};say('');net('');busy=false;item=null;scrollTo(0,0);
+ if(!data&&!L.key&&!window.DEMO_API){recall();if(mem.data&&Date.now()-mem.at<432e5){data=mem.data;who=data.me.name;old=true}if(mem.pass&&Number(mem.pass.split('|')[3])-Date.now()>12e4)bar(mem.pass.split('|')[1])}
+
  if(L.ref)openItem();else lists()}
 addEventListener('hashchange',start);if(!window.DEMO_WAIT)start();
 </script>
