@@ -230,7 +230,7 @@ function restart(){if(!box[R])R='';A=fresh();U={place:'',text:'',contact:''};kep
 function told(){
   var e=document.getElementById('told'),T=view==='reported'?RT:A.told;if(!e||!T)return;e.hidden=false;e.textContent='';
   var c=el('section','card');c.appendChild(el('p','','Your number is '));c.firstChild.appendChild(el('b','',T.ref));
-  c.appendChild(el('p','',T.by?'A person will reply to you by '+T.by+', by phone, WhatsApp or email.':'A person will read it. You did not ask for a reply.'));
+  c.appendChild(el('p','',T.by?'We will reply to you by '+T.by+', on WhatsApp or by email.':'A person will read it. You did not ask for a reply.'));
   var hide=view!=='reported'&&A.sentPriv;c.appendChild(el('p','small',hide?'This phone does not keep it, so nobody finds it here. To come back later, keep the secret link.':'To see what happened, or to say that it is not solved, scan the same code again on this phone.'));
   if(hide){var url='https://malamjabbaskiresort.com/feedback#c='+T.look,cb=btn('main soft','Copy the secret link',function(){var ok=function(){cb.textContent='Copied'},no=function(){var x=el('p','small',url);cb.parentNode.insertBefore(x,cb);cb.hidden=true};if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,no);else no()});cb.style.marginBottom='10px';c.appendChild(cb)}
   c.appendChild(btn('main soft','See what happens with it',function(){lookAt(T.look)}));e.appendChild(c);
