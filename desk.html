@@ -66,10 +66,13 @@ details>div{padding:0 0 8px}
 .num{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:baseline;width:100%;text-align:left;font-weight:400;background:#fff;border:1px solid var(--soft);border-radius:12px;padding:11px 14px;margin:0 0 8px}
 .num b{font-size:1.06rem}.num strong{font:800 1.5rem/1.1 Archivo,system-ui;text-align:right;font-variant-numeric:tabular-nums}
 .num span{grid-column:1/-1;font-size:.95rem;color:var(--mid)}
-.num.warn strong{color:var(--red)}
+.num.warn strong{color:var(--red)}.tag{display:inline-block;background:var(--red);color:#fff;border-radius:8px;padding:2px 9px;font-weight:700;font-size:.9rem}.tag.b2{background:#DCE9F8;color:#0B3A70}.row .tag{display:inline-block;color:#fff;margin:2px 0}
+.bar2{display:block;height:10px;border-radius:5px;background:#DCE9F8;margin:6px 0 2px;grid-column:1/-1}.bar2 i{display:block;height:100%;border-radius:5px;background:var(--blue)}
+.figs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 6px}.fig{background:#fff;border:1px solid var(--soft);border-radius:14px;padding:12px 14px;text-align:left;font-weight:400;width:100%}.fig strong{display:block;font:800 1.7rem/1.1 Archivo,system-ui;margin:2px 0 4px}.fig span{display:block;font-size:.92rem;color:var(--mid)}.fig b{font-size:1rem}
+@media(min-width:620px){.figs{grid-template-columns:repeat(3,1fr)}}
 .refs{margin:0 0 12px;padding:0 0 0 12px}
 @media(max-width:360px){.two{grid-template-columns:1fr}}
-@media print{header,.tabs,.chips,.b,.t{display:none}body{background:#fff}}
+@media print{main{zoom:.72}#staffBar,.tabs,.chips,.b,.t,details,#net,.noprint{display:none!important}body{background:#fff;font-size:11pt}main{max-width:none}.figs{grid-template-columns:repeat(3,1fr)}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -81,7 +84,7 @@ details>div{padding:0 0 8px}
 </main>
 <script>
 var ENDPOINT='https://script.google.com/macros/s/AKfycbw11RYvLFbJTEphPbbpzri3RvpIVdH6XSZAi_j_8jTvJOlqRmq2_9xglfUxT8XYc_o/exec',PORTAL='mjsr-guest-feedback';
-var $=function(i){return document.getElementById(i)},app=$('app'),busy=false,L={},data=null,tab='my',cut='open',find='',days=7,item=null,turn=0,asking=null,pressed=null,old=false;
+var $=function(i){return document.getElementById(i)},app=$('app'),busy=false,L={},data=null,tab='',cut='open',find='',month=0,kept='',item=null,turn=0,asking=null,pressed=null,old=false;
 /* one request. The button in the email carries its own key. The list needs the staff sign-in. */
 function to(h){if(window.DEMO_API){window.DEMO_AT=h;start()}else location.hash=h}
 function post(b){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort()},40000);
@@ -127,7 +130,7 @@ function auth(b){b.action='gfDesk';b.ref=L.ref;if(L.key){b.key=L.key;b.who=L.who
 /* what we already have is on the screen at once. The full item, with the guest's number, follows. */
 function openItem(){
  var me=++turn,v=!L.key&&data&&data.views&&data.views[L.ref],x=!L.key&&!v&&data&&[].concat(data.all||[],data.my||[],data.watch||[]).filter(function(y){return y.ref===L.ref})[0];
- if(v)show({me:data.me,item:v});else if(x)show({me:data.me,item:Object.assign({part:true,people:[],like:[],history:[],keys:{},who:data.me.name,mine:x.owner===data.me.name},x)});else put(btn(L.key?'Open my whole list':'Back to the list','t',function(){to('')}),el('p','','Loading...'));
+ if(v)show({me:data.me,item:v});else if(x)show({me:data.me,item:Object.assign({part:true,people:[],like:[],history:[],keys:{},who:data.me.name,mine:x.owner===data.me.name},x)});else put(btn(L.key?'Open my list':'Back to the list','t',function(){to('')}),el('p','','Loading...'));
  load(me,!!(v||x))}
 /* here: something of this item is on the screen already. It stays when the answer does not come, with the note that was typed. */
 function load(me,here){
@@ -135,8 +138,8 @@ function load(me,here){
  api(auth({op:'open'})).then(function(r){took(r.list,n);if(me!==turn)return;net('');if(r.ok)return show(r,true);if(r.error==='signin'&&L.key)return to('i='+L.ref);if(r.error==='busy'||r.error==='error')return again(why(r),retry);say(why(r),'bad');put(btn('Open my list','b',function(){to('')}))},
  function(){if(me!==turn)return;net('');again(here?'Could not load all of it. Check your internet.':'Could not load. Check your internet.',retry)})}
 function act(to_,more){
- if(busy)return;var b=auth({op:'act',to:to_,note:$('note')?$('note').value:''}),me=++turn,ref=L.ref,k,p=pressed,was=p&&p.textContent;for(k in more)b[k]=more[k];
- lost='';wait(true);say('');net('Saving...');if(p)p.textContent='Saving...';
+ if(busy)return;var b=auth({op:'act',to:to_,note:$('note')&&!/^(replied|lost|want)$/.test(to_)?$('note').value:''}),me=++turn,ref=L.ref,k,p=pressed,was=p&&p.textContent;for(k in more)b[k]=more[k];
+ kept=/^(replied|lost|want|working)$/.test(to_)&&$('note')?$('note').value:'';if(to_==='working')b.note='';lost='';wait(true);say('');net('Saving...');if(p)p.textContent='Saving...';
  var back=function(){net('');wait(false);if(p)p.textContent=was};
  api(b).then(function(r){if(took(r.list,++sent))asking=null;if(me!==turn){if(!r.ok){lost=ref+' was not saved. '+why(r);say('')}else if(!L.ref&&tab!=='num')paint();return}back();if(r.ok)return show(r);if(r.item)show(r,true);say(why(r),'bad')},
  function(){if(me!==turn){lost=ref+' was not saved. Check your internet, then open it again.';return say('')}back();say('Not saved. Check your internet, then tap again. Your note is still here.','bad');if(item&&item.wait)$('msg').appendChild(btn('Load the number again','b',function(){say('');load(turn,true)}))})}
@@ -145,104 +148,122 @@ function drop(name,kids){var d=el('details','','',[el('summary','',name),el('div
 function pick(id,name,list){var s=el('select');s.id=id;list.forEach(function(o){var x=el('option','',o[1]);x.value=o[0];s.appendChild(x)});var l=el('label','',name);l.htmlFor=id;return[l,s]}
 /* quiet: the same item again with the newest facts. What the person typed or opened stays. */
 function show(r,quiet){
- var typed={},at=scrollY,on=document.activeElement&&document.activeElement.id;if(quiet&&item&&r.item&&item.ref===r.item.ref){if(JSON.stringify(item)===JSON.stringify(r.item))return;['note','to','type','about'].forEach(function(i){if($(i))typed[i]=$(i).value});typed.open=[].map.call(document.querySelectorAll('main details'),function(d){return d.open&&d.firstChild.textContent.split('(')[0]})}else quiet=false;
+ var typed={},at=scrollY,on=document.activeElement&&document.activeElement.id;if(quiet&&item&&r.item&&item.ref===r.item.ref){if(JSON.stringify(item)===JSON.stringify(r.item))return;['note','to','type','about','area','area2'].forEach(function(i){if($(i))typed[i]=$(i).value});typed.open=[].map.call(document.querySelectorAll('main details'),function(d){return d.open&&d.firstChild.textContent.split('(')[0]})}else quiet=false;
  if(r.moved!==undefined){put(btn('Open my list','b',function(){to('')}));say(r.moved||'This item moved to somebody else.','good');return}
  var v=item=r.item,o=v.open,h=el('h1','',v.type+' '+v.ref);h.tabIndex=-1;
  var said=el('p','said',v.words);said.dir='auto';
  var card=el('section','card','',[el('div','top '+v.type,'',[h,el('p','',[v.place==='No board'?'':v.place,v.received].filter(Boolean).join(', '))]),
-  el('div','in','',[said,v.words.length>420?btn('Show all','t',function(){said.classList.remove('long');this.remove()}):null,v.title!=='No area chosen'&&v.words.indexOf(v.title)<0?el('p','small','About: '+v.title):null,v.overall?el('p','small','Visit: '+v.overall):null,v.more?el('p','small','+ '+v.more+' more '+(v.more===1?'guest':'guests')+' told us the same'):null,
-   el('p','state','',[el('span','',v.owner==='No owner'?'No owner':v.mine?'You have it':v.owner+' has it'),el('span','',v.status+(v.result?', '+v.result.toLowerCase():'')),v.due?el('span',v.late?'late':'',v.due):null,v.secret?el('span','','Private'):null])])]);
+  el('div','in','',[said,v.again||v.here||v.wish?el('p','','',[v.again?el('span','tag','The guest says: not solved'):null,v.here?el('span','tag','The guest is still here'):null,v.wish?el('span','tag b2','The guest says it is serious. Managers only'):null].filter(Boolean)):null,v.words.length>420?btn('Show all','t',function(){said.classList.remove('long');this.remove()}):null,v.title!=='No area chosen'&&v.words.indexOf(v.title)<0?el('p','small','About: '+v.title):null,v.overall?el('p','small','Visit: '+v.overall):null,v.more?el('p','small','+ '+v.more+' more '+(v.more===1?'guest':'guests')+' told us the same'):null,
+   el('p','state','',[el('span','',v.owner==='No owner'?'No owner':v.mine?'You have it':v.owner+' has it'),el('span','',v.status+(v.result?', '+v.result.toLowerCase():'')),v.due?el('span',v.late?'late':'',v.due):null,v.secret?el('span','','Private'):null]),(v.owners||[]).length?el('p','small','Areas: '+v.owners.join(' and ')+'. '+(v.mine?'You answer the guest':v.owner+' answers the guest')+'. '+(v.helpers.length?v.helpers.join(' and ')+' got an email to help.':'Nobody else was told, please call them.')):null])]);
  if(v.words.length>420)said.classList.add('long');
  var out=[L.key?null:btn('Back to the list','t',function(){to('')}),card];
  if(v.part){put.apply(null,out.concat(el('p','','Loading the rest...')));scrollTo(0,0);return}
  if(v.same)out.push(el('div','msg','This is the same as '+v.same+'. The work is done there.'),linkTo(v.same,'Open '+v.same),r.me.viewer?null:btn('Not the same? Separate it','t',function(){act('apart')}));
  if(v.back)out.push(el('div','msg','This problem came back after we closed '+v.back+'.'),linkTo(v.back,'See what we did then'));
- if(v.contact||v.wait){var c=v.contact||'loading...',tel=/^[+0-9 ()-]{7,}$/.test(c),n=c.replace(/[^+0-9]/g,''),w=n.replace(/^\+|^00/,'').replace(/^0/,'92'),hi='Hello, this is Malam Jabba Ski Resort. Thank you for your feedback'+(v.topicName?' about '+v.topicName:'')+'. ',A=function(t,u){var a=el('a','',t);a.href=u;a.rel='noreferrer';return a};
-  out.push(el('section','card','',[el('div','in','',[el('p','',v.reply==='Wanted'?'The guest wants a reply: '+c:'Guest: '+c),
-   el('div','two','',v.wait?[el('i','','Call'),el('i','','WhatsApp')]:tel?[A('Call','tel:'+n),A('WhatsApp','https://wa.me/'+w+'?text='+encodeURIComponent(hi))]:/^\S+@\S+$/.test(c)?[A('Write an email','mailto:'+c+'?subject='+encodeURIComponent('Your feedback to Malam Jabba Ski Resort')+'&body='+encodeURIComponent(hi))]:[]),
-   v.reply==='Wanted'?btn('I replied to the guest','b',function(){act('replied')}):null,v.reply==='Wanted'?btn('Could not reach the guest','t',function(){act('lost')}):v.reply?btn('Not done? The guest still wants a reply','t',function(){act('want')}):null])]))}
+ if(v.contact||v.wait){var c=v.contact||'loading...',tel=/^[+0-9 ()-]{7,}$/.test(c),n=c.replace(/[^+0-9]/g,''),w=n.replace(/^\+|^00/,'').replace(/^920/,'92').replace(/^0/,'92').replace(/^3(\d{9})$/,'923$1'),hi='Hello, this is Malam Jabba Ski Resort. Thank you for your feedback'+(v.topicName?' about '+v.topicName:'')+' ('+v.ref+').\n\n\n\n'+(v.look?'If it is not solved, please tell us here: https://malamjabbaskiresort.com/feedback#c='+v.look:''),A=function(t,u){var a=el('a','',t);a.href=u;a.rel='noreferrer';return a};
+  out.push(el('section','card','',[el('div','in','',[el('p','',v.reply==='Wanted'?'The guest wants a reply. '+(tel||v.wait?'The guest\'s number: ':'The guest\'s contact: ')+c:'Guest: '+c),tel||v.wait?el('p','small','This is the guest\'s own number. Write your answer in the empty line, then come back here.'):null,
+   el('div','two','',v.wait?[el('i','','Call'),el('i','','WhatsApp')]:tel?[A('Call','tel:+'+w),A('WhatsApp','https://wa.me/'+w+'?text='+encodeURIComponent(hi))]:/^\S+@\S+$/.test(c)?[A('Write an email','mailto:'+c+'?subject='+encodeURIComponent('Your feedback to Malam Jabba Ski Resort')+'&body='+encodeURIComponent(hi))]:[]),
+   v.reply==='Wanted'?btn('I replied to the guest','b go',function(){act('replied')}):null,v.reply==='Wanted'?btn('Could not reach the guest','t',function(){act('lost')}):v.reply?btn('Not done? The guest still wants a reply','t',function(){act('want')}):null])]))}
  else if(v.locked)out.push(el('div','msg',v.reply==='Wanted'?'The guest wants a reply.':'The guest left a contact.'),btn('Sign in to see the number','b',function(){to('i='+v.ref)}));
  else if(v.reply==='Wanted')out.push(el('div','msg','The guest wants a reply. Only the owner sees the contact.'));
  if(r.me.viewer)o=false;
+ var can=v.can;
  if(o){
-  if(v.type==='Comment'&&/good/i.test(v.overall)&&v.reply!=='Wanted')out.push(btn('Only kind words, nothing to do','b',function(){act('type',{type:'Praise'})}));
-  if(v.status==='New')out.push(btn('I am working on it','b',function(){act('working')}));
-  var l=el('label','','What did you do, or what is next?'),hint=el('p','small','Managers can read this. No guest names or numbers.'),n=el('textarea');n.id='note';n.maxLength=600;n.dir='auto';l.htmlFor='note';
-  out.push(l,hint,n,btn('It is fixed, close it','b go',function(){act('close',{fixed:true})}),btn('Save the note, keep it open','b',function(){act('note')}),btn('Nothing to fix, close it','t',function(){act('close',{fixed:false})}));
- }else if(!v.same&&!r.me.viewer){if(v.status==='Closed')out.push(btn('Not solved? Open it again','b',function(){act('open')}))}
- if(o||v.status==='No action needed'&&!r.me.viewer){
-  var g=pick('to','Give it to',[['','Choose a person']].concat(v.people.filter(function(p){return p.email}).map(function(p){return[p.name,p.name+(p.fits?', fits this':'')]}))),none=v.people.filter(function(p){return!p.email}).map(function(p){return p.name});
-  out.push(drop('Give it to someone else',g.concat(o?el('p','small','Your note above goes with it.'):null,none.length?el('p','small','No email yet: '+none.join(', ')+'. Tell them yourself and keep it in your name.'):null,btn('Give it','b',function(){act('give',{name:$('to').value})}))));
-  if(v.like.length)out.push(drop('Is it the same as another one? ('+v.like.length+')',v.like.map(function(x){return el('div','','',[el('p','',x.ref+', '+x.status.toLowerCase()+': '+x.words),btn(x.status==='Closed'?'Yes, '+x.ref+' came back':'Yes, join it to '+x.ref,'b',function(){act('same',{same:x.ref})})])})));
-  var ty=pick('type','Type',['Danger','Complaint','Suggestion','Comment','Praise'].filter(function(t){return t!==v.type}).map(function(t){return[t,t]}));
-  out.push(drop('Wrong type?',[el('p','small',v.type+' was chosen because: '+(v.why||'no other type fits')+'.')].concat(ty,el('p','small','To lower a danger, or to choose Praise, write the reason in the box above.'),btn('Change the type','b',function(){act('type',{type:$('type').value})}))));
-  if(r.me.boss)out.push(v.secret?drop('Private',[btn('Make it normal, not private','b',function(){act('private')})]):drop('Make it private',pick('about','Who is it about?',[['','Nobody on this list']].concat(v.people.concat(v.mine?[]:[{name:v.owner}]).map(function(p){return[p.name,p.name]}))).concat(btn('Only for managers','b',function(){act('private',{about:$('about').value})}))));
+  if(can&&v.tell&&v.reply!=='Wanted')out.push(btn('I told the person or the team, finish','b go',function(){act('told')}));
+  if(can&&v.type==='Comment'&&/good/i.test(v.overall)&&v.reply!=='Wanted')out.push(btn('Only kind words, nothing to do','b',function(){act('type',{type:'Praise'})}));
+  if(can&&v.status==='New'&&v.type==='Danger')out.push(btn('I am working on it','b go',function(){act('working')}));
+  if(!v.tell){
+  var l=el('label','',can?'What did you do, or what is next?':'What did you do about it?'),hint=el('p','small','Managers can read this. No guest names or numbers.'),n=el('textarea');n.id='note';n.maxLength=600;n.dir='auto';l.htmlFor='note';out.push(l,hint,n);
+  var need=can&&v.type==='Complaint'&&!v.area,ar=need?pick('area','What was it about?',[['','Choose an area']].concat(v.areas)):[],extra=function(f){return function(){act('close',{fixed:f,area:$('area')?$('area').value:''})}};
+  if(can&&v.reply==='Wanted')out.push(btn('Save the note','b',function(){act('note')}),el('p','small','You can close it after the guest has a reply.'));
+  else if(can)out.push.apply(out,ar.concat(btn('It is fixed, close it','b go',extra(true)),btn('Save the note, keep it open','b',function(){act('note')}),btn('Nothing to fix, close it','t',extra(false))));
+  else out.push(btn('Save the note for '+v.owner.split(' ')[0],'b go',function(){act('note')}));
+  }
+ }else if(!v.same&&!r.me.viewer&&can){if(v.status==='Closed')out.push(btn('Not solved? Open it again','b',function(){act('open')}))}
+ if((o||v.status==='No action needed'&&!r.me.viewer)&&can){
+  var g=pick('to','Give it to',[['','Choose a person']].concat(v.people.filter(function(p){return p.email}).map(function(p){return[p.name,p.name+(p.fits?', fits this':'')]}))),none=v.people.filter(function(p){return!p.email}).map(function(p){return p.name+(p.phone?' '+p.phone:'')});
+  out.push(drop('Give it to someone else',g.concat(o&&!v.tell?el('p','small','Your note above goes with it.'):null,none.length?el('p','small','No email yet: '+none.join(', ')+'. Call them, and keep it in your name.'):null,btn('Give it','b',function(){act('give',{name:$('to').value})}))));
+  var more=[],a2=pick('area2','Wrong area? Choose the right one',[['','Choose an area']].concat(v.areas.filter(function(x){return x[0]!==v.area})));
+  more=more.concat(a2,btn('Change the area','b',function(){act('area',{area:$('area2').value})}));
+  var ty=pick('type','Wrong type? Choose the right one',['Danger','Complaint','Suggestion','Comment','Praise'].filter(function(t){return t!==v.type}).map(function(t){return[t,t]}));
+  more=more.concat(ty,el('p','small',v.type+' was chosen because: '+(v.why||'no other type fits').toLowerCase()+'. To lower a danger, or to choose Praise, write the reason in the box above.'),btn('Change the type','b',function(){act('type',{type:$('type').value})}));
+  v.like.forEach(function(x){more.push(el('p','',(x.guest?'The same guest as ':'Maybe the same as ')+x.ref+', '+x.status.toLowerCase()+': '+x.words),btn(x.status==='Closed'?'Yes, '+x.ref+' came back':'Yes, join it to '+x.ref,'b',function(){act('same',{same:x.ref})}))});
+  if(r.me.boss)more=more.concat(v.secret?[btn('Make it normal, not private','b',function(){act('private')})]:pick('about','Only for managers? Who is it about?',[['','Nobody on this list']].concat(v.people.concat(v.mine?[]:[{name:v.owner}]).map(function(p){return[p.name,p.name]}))).concat(btn('Make it private','b',function(){act('private',{about:$('about').value})})));
+  out.push(drop('Something is wrong with this case'+(v.like.length?' ('+v.like.length+' alike)':''),more));
  }
  out.push(el('h2','','What happened'),el('ol','log','',v.history.map(function(x){return el('li','','',[el('div','small',x.t+', '+x.who),el('div','',x.what.charAt(0).toUpperCase()+x.what.slice(1)),x.note?el('div','','"'+x.note+'"'):null])})));
- if(L.key)out.push(btn('Open my whole list','t',function(){to('')}));
+ if(L.key)out.push(btn('Open my list','t',function(){to('')}));
  put.apply(null,out);
- if(quiet){['note','to','type','about'].forEach(function(i){if(typed[i]&&$(i))$(i).value=typed[i]});document.querySelectorAll('main details').forEach(function(d){d.open=typed.open.indexOf(d.firstChild.textContent.split('(')[0])>=0});if(on&&$(on))$(on).focus({preventScroll:true});scrollTo(0,at);return}
- if(r.say)say(r.say,'good');scrollTo(0,0);try{h.focus({preventScroll:true})}catch(e){}
+ if(quiet){['note','to','type','about','area','area2'].forEach(function(i){if(typed[i]&&$(i))$(i).value=typed[i]});document.querySelectorAll('main details').forEach(function(d){d.open=typed.open.indexOf(d.firstChild.textContent.split('(')[0])>=0});if(on&&$(on))$(on).focus({preventScroll:true});scrollTo(0,at);return}
+ if(kept&&$('note'))$('note').value=kept;kept='';if(r.say)say(r.say,'good');scrollTo(0,0);try{h.focus({preventScroll:true})}catch(e){}
 }
 /* ======== the list ======== */
-function row(x,who){var b=el('button','row '+x.type,'',[el('span','',[x.ref+' '+x.type,who?x.owner:'',x.place==='No board'?'':x.place,x.secret?'Private':''].filter(Boolean).join(', ')),el('b','',x.words.length>110?x.words.slice(0,110)+'...':x.words),
+function row(x,who){var b=el('button','row '+x.type,'',[el('span','',[x.ref+' '+x.type,who?x.owner:'',x.place==='No board'?'':x.place,x.secret?'Private':''].filter(Boolean).join(', ')),x.again?el('span','tag','Not solved'):x.here?el('span','tag','Still here'):null,el('b','',x.words.length>110?x.words.slice(0,110)+'...':x.words),
   x.due?el('span',x.late?'late':'',x.due):x.closed?el('span','',(x.result||'Closed')+', '+x.closed):x.same?el('span','','Same as '+x.same):null,
   x.last?el('span','',x.last.who+', '+x.last.t+': '+(x.last.note||x.last.what)):x.open?el('span','',x.seen.length?'Opened by '+x.seen.filter(function(n,i,l){return l.indexOf(n)===i}).join(' and '):'Nobody has opened it yet'):null,x.reply==='Wanted'?el('span','','The guest wants a reply'):null]);
  b.type='button';b.querySelector('b').dir='auto';b.onclick=function(){to('i='+x.ref)};return b}
 function part(t,l,who){return l.length?[el('h2','',t+' ('+l.length+')')].concat(l.map(function(x){return row(x,who)})):[]}
-var R={Urgent:0,Normal:1,Low:2},byDue=function(a,b){return(b.open&&b.type==='Danger')-(a.open&&a.type==='Danger')||b.late-a.late||R[a.urgency]-R[b.urgency]||a.at-b.at},isNew=function(x){return x.open&&!x.late&&x.status==='New'};
+var R={Urgent:0,Now:1,Serious:2,Normal:3,Low:4},byDue=function(a,b){return(b.open&&b.type==='Danger')-(a.open&&a.type==='Danger')||b.late-a.late||R[a.urgency]-R[b.urgency]||a.at-b.at},isNew=function(x){return x.open&&!x.late&&x.status==='New'};
 /* the list we have is shown at once, and the newest one follows by itself */
 function lists(){var me=++turn;if(data)paint();else{app.textContent='';put(el('p','','Loading...'))}fetchList(me)}
 function fetchList(me){
  if(!asking){asking=api({action:'gfDesk',op:'list'});asking.n=++sent}
  var a=asking,done=function(){if(asking===a)asking=null};net(data?'Checking for new...':'');
  a.then(function(r){done();if(!r.ok){if(r.error!=='busy'&&r.error!=='error'){forget();data=null}if(me!==turn)return;net('');say(why(r),'bad');if(!data)put(btn('Try again','b',start));return}
-  var same=data&&!old&&JSON.stringify([data.my,data.watch,data.all,data.numbers])===JSON.stringify([r.my,r.watch,r.all,r.numbers]);var fresh=took(r,a.n);if(me!==turn)return;net('');if(!fresh||same)return;if(tab==='num'&&reading())return net('New items came. Tap Numbers.');paint()},
+  var same=data&&!old&&JSON.stringify([data.my,data.watch,data.all,data.months])===JSON.stringify([r.my,r.watch,r.all,r.months]);var fresh=took(r,a.n);if(me!==turn)return;net('');if(!fresh||same)return;if(tab==='num'&&reading())return net('New items came. Tap Report.');paint()},
  function(){done();if(me!==turn)return;net('');say(data?'Could not check for new items. This list is from '+data.now+'.':'Could not load. Check your internet.','bad');if(!data)put(btn('Try again','b',start))})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!L.ref&&data&&!busy&&!window.DEMO_API)fetchList(turn)});
-function tabs(){if(!data||!data.me.boss&&!data.me.viewer)return null;var d=el('div','tabs');[['my','My list'],['all','Everyone'],['num','Numbers']].slice(data.me.viewer?1:0).forEach(function(t){var b=btn(t[1],'',function(){tab=t[0];say('');lists()});b.setAttribute('aria-pressed',tab===t[0]);d.appendChild(b)});return d}
+function tabs(){if(!data||!data.me.boss&&!data.me.viewer&&!data.me.sees)return null;var d=el('div','tabs');[['all','All cases'],['my','My cases'],['num','Report']].filter(function(t){return!data.me.viewer||t[0]!=='my'}).forEach(function(t){var b=btn(t[1],'',function(){tab=t[0];say('');lists()});b.setAttribute('aria-pressed',tab===t[0]);d.appendChild(b)});return d}
 function paint(){
- if(data.me.viewer&&tab==='my')tab='num';if(tab==='num')return numbers();var typing=document.activeElement&&document.activeElement.id==='find';
- var out=[tabs()],hot=function(x){return x.open&&x.type==='Danger'},cool=function(x){return!hot(x)},red=data.my.concat(data.watch).filter(hot).sort(byDue),m=data.my.filter(cool).sort(byDue),mine=data.my.filter(function(x){return x.open}).length;
+ if(!tab)tab=data.me.viewer?'num':data.me.boss||data.me.sees?'all':'my';if(tab==='num')return numbers();var typing=document.activeElement&&document.activeElement.id==='find';
+ var out=[tabs(),data.me.off?el('div','msg','You are off. New cases go to the cover.',[el('br'),btn('I am back at work','t',function(){off(false)})]):null,data.off&&data.off.filter(function(n){return n!==data.me.name}).length?el('p','small','Off now: '+data.off.filter(function(n){return n!==data.me.name}).join(', ')+'. The cover has their cases.'):null],hot=function(x){return x.open&&x.type==='Danger'},cool=function(x){return!hot(x)},red=data.my.filter(hot).sort(byDue),m=data.my.filter(function(x){return!hot(x)}).sort(byDue),mine=data.my.filter(function(x){return x.open}).length;
  if(tab==='my'){
   var late=m.filter(function(x){return x.late}),fresh=m.filter(isNew),work=m.filter(function(x){return x.open&&!x.late&&x.status!=='New'}),done=m.filter(function(x){return!x.open}).sort(function(a,b){return b.at-a.at}).slice(0,20);
   out.push(el('h1','',data.me.name.split(' ')[0]+', '+(mine?'you have '+mine+' open':'you have nothing open')));
-  out=out.concat(part('Danger',red,true),part('Late',late),part('New',fresh),part('Working on it',work),part('Others have these, you follow them',data.watch.filter(cool).sort(byDue),true));
+  out=out.concat(part('Danger',red,true),part('Late',late),part('New',fresh),part('Working on it',work),part('Others have these, you can help or follow',data.watch.slice().sort(byDue),true));
   if(done.length)out.push(drop('Closed and kind words ('+done.length+')',done.map(function(x){return row(x)})));
+  if(!data.me.off)out.push(btn('I am off today, give my cases to the cover','t',function(){off(true)}));
  }else{
-  var a=data.all.slice().sort(byDue),F={late:['Late',function(x){return x.late}],nobody:['No owner',function(x){return x.open&&x.owner==='No owner'}],open:['All open',function(x){return x.open}],done:['Closed and other',function(x){return!x.open}]},c=el('div','chips');
+  var a=data.all.slice().sort(byDue),F={open:['Open',function(x){return x.open}],late:['Late',function(x){return x.late}],serious:['Serious',function(x){return x.serious}],wait:['Guest waits',function(x){return x.open&&x.reply==='Wanted'}],nobody:['No owner',function(x){return x.open&&x.owner==='No owner'}],done:['Finished',function(x){return!x.open}]},c=el('div','chips');
   Object.keys(F).forEach(function(k){var n=a.filter(F[k][1]).length;if(k==='nobody'&&!n&&cut!==k)return;var b=btn(F[k][0]+' '+n,'',function(){cut=k;paint()});b.setAttribute('aria-pressed',cut===k);c.appendChild(b)});
   var l=el('label','','Find a name, word or number'),i=el('input'),box=el('div');i.id='find';l.htmlFor='find';i.value=find;i.autocomplete='off';
   var fill=function(){var q=find.toLowerCase(),s=a.filter(function(x){return q?JSON.stringify([x.ref,x.owner,x.words,x.title,x.place,x.type,x.last]).toLowerCase().indexOf(q)>=0:F[cut][1](x)});if(cut==='done'||q)s=s.slice().sort(function(x,y){return y.at-x.at});box.textContent='';s.slice(0,100).forEach(function(x){box.appendChild(row(x,true))});if(!s.length)box.appendChild(el('p','','Nothing here.'))};
-  i.oninput=function(){find=i.value.trim();fill()};out.push(c,l,i,box);fill();
+  i.oninput=function(){find=i.value.trim();fill()};out.push(c,l,i,box);fill();if(data.who&&!data.me.viewer)out.push(drop('Who gets what',who3()));
  }
  put.apply(null,out);if(typing&&$('find')){$('find').focus({preventScroll:true});$('find').setSelectionRange(find.length,find.length)}
 }
-/* ======== the numbers ======== */
-/* the manager is changing the summary or looks at an open number: leave it */
-function reading(){var t=$('sum');return!!t&&(t.value!==t.defaultValue||!!document.querySelector('.refs:not([hidden])'))}
-function numbers(){if(data.numbers)paintNumbers(data.numbers[days]);else put(tabs(),el('p','','Loading...'))}
-function paintNumbers(N){
- var c=el('div','chips');[[7,'7 days'],[30,'30 days'],[90,'90 days']].forEach(function(d){var b=btn(d[1],'',function(){days=d[0];numbers()});b.setAttribute('aria-pressed',days===d[0]);c.appendChild(b)});
- var by={};data.all.forEach(function(x){by[x.ref]=x});
- function line(name,val,how,refs,warn){var box=el('div','refs');box.hidden=true;var b=el('button','num'+(warn?' warn':''),'',[el('b','',name),el('strong','',String(val)),el('span','',how)]);b.type='button';b.setAttribute('aria-expanded','false');
-  b.onclick=function(){box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));if(!box.firstChild)refs.length?(refs.forEach(function(r){if(by[r])box.appendChild(row(by[r],true))}),refs.some(function(r){return!by[r]})&&box.appendChild(el('p','small',refs.filter(function(r){return!by[r]}).length+' private, only for managers.'))):box.appendChild(el('p','','None.'))};return[b,box]}
- var t=el('textarea','text'),l=el('label','','Summary for the CEO. Read it, change it if you want, then copy'),cp=btn('Copy the summary','b',function(){var ok=function(){cp.textContent='Copied'};if(navigator.clipboard)navigator.clipboard.writeText(t.value).then(ok,man);else man();function man(){t.select();try{document.execCommand('copy');ok()}catch(e){}}});t.id='sum';l.htmlFor='sum';t.defaultValue=N.text;
- var out=[tabs(),c,el('section','card','',[el('div','in','',[l,t,cp])]),el('h2','',N.from+' to '+N.to),el('p','small','Tap a number to see its items.')];
- var add=function(p){out.push(p[0],p[1])};
- add(line('Received',N.received.length,N.types.map(function(t){return t.type+' '+t.n}).join(', ')+(N.joined.length?'. '+N.joined.length+' told us the same as another':'')||'Messages with something to read or do',N.received));
- if(N.marks)out.push(el('p','small','Marks from guests: '+N.marks.all+'. Good '+N.marks.good+', okay '+N.marks.okay+', poor '+N.marks.poor+'. A guest who gives only a mark has no item to open.'));
- add(line('Closed',N.closed.length,'Closed in this time, also if it came earlier',N.closed));
- add(line('Started',N.answer.done+' of '+N.answer.of,'Received in this time, and the owner started, wrote a note or replied, or it was closed.'+(N.answer.time?' Usual time '+N.answer.time+'. Half were faster.':''),N.answer.refs));
- add(line('Time to fix',N.fix.time||'None yet','Usual time from the message to closed as fixed. Half were faster',N.fix.refs));
- out.push(el('h2','','Today, all dates'));add(line('Open',N.open.length,'Not closed yet',N.open));add(line('Late',N.late.length,'Past the time to start or to finish',N.late,N.late.length));add(line('Open dangers',N.danger.length,'Part of Open',N.danger,N.danger.length));if(N.nobody.length)add(line('No owner',N.nobody.length,'Open and nobody has it',N.nobody,1));
- if(N.areas.length){out.push(el('h2','','Most problems were about'),el('p','small','Dangers and complaints received in this time. One item can be in two areas.'));N.areas.forEach(function(a){add(line(a.name,a.refs.length,'',a.refs))})}
- if(N.back.length||N.many.length){out.push(el('h2','','Problems that repeat'));N.back.forEach(function(b){var p=line(b.title,'Back','Came back after we closed '+b.from,[b.ref,b.from]);out.push(p[0],p[1])});N.many.forEach(function(b){var p=line(b.title,b.guests,'Guests who told us, '+(b.open?'still open':'closed'),[b.ref]);out.push(p[0],p[1])})}
- out.push(el('h2','','What got better'));if(!N.better.length)out.push(el('p','','Nothing was closed as fixed in this time.'));N.better.forEach(function(b){var p=line(b.title,b.ref,b.did||'No note',[b.ref]);out.push(p[0],p[1])});
- put.apply(null,out);t.style.height=t.scrollHeight+6+'px'}
+/* who gets what: from the tab People. A gap is red. A manager can say that somebody is off today. */
+function off(on,name,long){if(busy)return;wait(true);net('Saving...');api({action:'gfDesk',op:'off',off:on,long:!!long,name:name||''}).then(function(r){net('');wait(false);if(!r.ok)return say(why(r),'bad');took(r,++sent);paint();say(r.say,'good')},function(){net('');wait(false);say('Not saved. Check your internet, then tap again.','bad')})}
+function who3(){
+ var names=[],l=data.who.map(function(w){if(w.who&&names.map(function(n){return n[0]}).indexOf(w.who)<0)names.push([w.who,w.why]);return el('div','row','',[el('b','',w.what),el('span',w.why?'late':'',(w.who||'')+(w.why?(w.who?': ':'')+w.why:'')),w.cover?el('span','','Cover: '+w.cover):null,w.why?el('span','','Now it goes to '+w.now):null])});
+ l.unshift(el('p','small','To change a name or an email, change the tab People in the feedback Sheet.'));
+ if(data.me.boss){var s=pick('offwho','Is somebody off today?',[['','Choose a person']].concat(names.filter(function(n){return n[1]!=='No email yet'}).map(function(n){return[n[0],n[0]+(n[1]==='Off today'?', off now':'')]})));l=l.concat(s,btn('Off today, the cover takes over','b',function(){if($('offwho').value)off(true,$('offwho').value)}),btn('Off for longer','t',function(){if($('offwho').value)off(true,$('offwho').value,true)}),btn('Back at work','t',function(){if($('offwho').value)off(false,$('offwho').value)}))}
+ return l}
+/* ======== the report: one month on one page, also for paper or PDF ======== */
+function reading(){return!!document.querySelector('.refs:not([hidden])')}
+function numbers(){if(data.months)paintMonth(data.months[month]);else put(tabs(),el('p','','Loading...'))}
+function paintMonth(N){
+ var c=el('div','chips'),by={},B=N.before,few=N.guests<20||B.guests<20;[0,1,2].forEach(function(i){var b=btn(data.months[i].name,'',function(){month=i;numbers()});b.setAttribute('aria-pressed',month===i);c.appendChild(b)});data.all.forEach(function(x){by[x.ref]=x});
+ var box=el('div','refs noprint');box.hidden=true;
+ function openRefs(name,refs){return function(){var same=box.dataset.n===name&&!box.hidden;box.textContent='';box.dataset.n=name;box.hidden=same;if(same)return;box.appendChild(el('h2','',name+' ('+refs.length+')'));refs.forEach(function(r){if(by[r])box.appendChild(row(by[r],true))});var miss=refs.filter(function(r){return!by[r]}).length;if(miss)box.appendChild(el('p','small',miss+' more, private or older.'));if(!refs.length)box.appendChild(el('p','','None.'));box.scrollIntoView({block:'nearest'})}}
+ function fig(name,val,how,before,refs){var b=el(refs?'button':'div','fig','',[el('b','',name),el('strong','',String(val)),el('span','',how),el('span','',before===''?'':N.prev+': '+before)]);if(refs){b.type='button';b.onclick=openRefs(name,refs)}return b}
+ var m=N.marks,pb=B.marks,out=[tabs(),c,el('h1','','Guest feedback, '+N.name),el('p','small',(N.running?'Until today, '+N.to+'. ':'')+'Tap a number to see its cases.'+(few?' Few answers: read the words, do not compare months yet.':''))];
+ out.push(el('div','figs','',[fig('Guests who answered',N.guests,m.good+' good, '+m.okay+' okay, '+m.poor+' poor',B.guests),
+  fig('Problems',N.problems.length,'Dangers '+N.types[0].refs.length+(N.dangerTime?', started after '+N.dangerTime:''),B.problems,N.problems),
+  fig('Guests answered',N.replied.length+' of '+N.asked.length,(N.asked.length?N.inDay+' within one day':'Nobody asked for a reply')+(N.time?', usual time '+N.time:'')+(N.waiting.length?'. '+N.waiting.length+' still wait':'')+(N.lost.length?'. '+N.lost.length+' not reached':''),B.asked?B.replied+' of '+B.asked+(B.time?', '+B.time:''):'none',N.asked),
+  fig('Fixed',N.fixed.length+' of '+N.work.length,'Nothing to fix '+N.nothing.length+', still open '+N.open.length+(N.fixTime?', usual time to fix '+N.fixTime:''),B.fixed,N.fixed),
+  fig('Not solved the first time',N.back.length,'Opened again, or the guest said so',B.back,N.back),
+  fig('Kind words',N.types[4].refs.length,'Suggestions '+N.types[2].refs.length,'',N.types[4].refs)]),box,el('h2','','Where the problems are'));
+ var max=N.areas.length?N.areas[0].refs.length:1;if(!N.areas.length)out.push(el('p','','No problem in this month.'));
+ N.areas.forEach(function(a){var w=el('span','bar2','',[el('i')]);w.firstChild.style.width=Math.max(4,a.refs.length/max*100)+'%';var was=(B.areas.filter(function(x){return x[0]===a.name})[0]||[0,0])[1],b=el('button','num','',[el('b','',a.name),el('strong','',String(a.refs.length)),w,el('span','',a.details.map(function(d){return d.name+' '+d.refs.length}).join(', ')),el('span','',N.prev+': '+was)]);b.type='button';b.onclick=openRefs(a.name,a.refs);out.push(b)});
+ out.push(el('h2','','What keeps repeating'));if(!N.repeats.length)out.push(el('p','','No detail was told by three guests or more.'));N.repeats.forEach(function(x){var b=el('button','num','',[el('b','',x.name),el('strong','',String(x.refs.length)),el('span','','guests in this month')]);b.type='button';b.onclick=openRefs(x.name,x.refs);out.push(b)});
+ var cp=btn('Copy as text','b',function(){var ok=function(){cp.textContent='Copied'},man=function(){var t=el('textarea');t.value=N.text;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()};if(navigator.clipboard)navigator.clipboard.writeText(N.text).then(ok,man);else man()});
+ out.push(el('p','small','A problem is a danger, a complaint, or an area marked Okay or Poor. One problem can be in two areas. Usual time: half were faster.'),btn('Print or save as PDF','b go',function(){print()}),cp);put.apply(null,out)}
 /* ======== start ======== */
 function start(){
- var o={};(window.DEMO_AT!=null?window.DEMO_AT:location.hash.slice(1)).split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))}catch(e){}});L={ref:o.i||'',who:o.w||'',key:o.k||''};say('');net('');busy=false;item=null;scrollTo(0,0);
+ var o={};(window.DEMO_AT!=null?window.DEMO_AT:location.hash.slice(1)).split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)try{o[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))}catch(e){}});L={ref:o.i||'',who:o.w||'',key:o.k||''};
+ /* this phone is signed in as the same person: open it the full way, with the guest's number */
+ if(L.key&&!window.DEMO_API&&key().split('|')[0]===L.who.toLowerCase().replace(/[^a-z0-9]/g,''))L.key='';say('');net('');busy=false;item=null;scrollTo(0,0);
  if(!data&&!L.key&&!window.DEMO_API){recall();if(mem.data&&Date.now()-mem.at<432e5){data=mem.data;who=data.me.name;old=true}if(mem.pass&&Number(mem.pass.split('|')[3])-Date.now()>12e4)bar(mem.pass.split('|')[1])}
 
  if(L.ref)openItem();else lists()}
