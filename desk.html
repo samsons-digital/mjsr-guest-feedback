@@ -138,17 +138,17 @@ function load(me,here){
  api(auth({op:'open'})).then(function(r){took(r.list,n);if(me!==turn)return;net('');if(r.ok)return show(r,true);if(r.error==='signin'&&L.key)return to('i='+L.ref);if(r.error==='busy'||r.error==='error')return again(why(r),retry);say(why(r),'bad');put(btn('Open my list','b',function(){to('')}))},
  function(){if(me!==turn)return;net('');again(here?'Could not load all of it. Check your internet.':'Could not load. Check your internet.',retry)})}
 function act(to_,more){
- if(busy)return;var b=auth({op:'act',to:to_,note:$('note')&&!/^(replied|lost|want)$/.test(to_)?$('note').value:''}),me=++turn,ref=L.ref,k,p=pressed,was=p&&p.textContent;for(k in more)b[k]=more[k];
- kept=/^(replied|lost|want|working)$/.test(to_)&&$('note')?$('note').value:'';if(to_==='working')b.note='';lost='';wait(true);say('');net('Saving...');if(p)p.textContent='Saving...';
+ if(busy)return;var b=auth({op:'act',to:to_,note:$('note')&&!/^(replied|lost|want|send)$/.test(to_)?$('note').value:''}),me=++turn,ref=L.ref,k,p=pressed,was=p&&p.textContent;for(k in more)b[k]=more[k];
+ kept=/^(replied|lost|want|send|working)$/.test(to_)&&$('note')?$('note').value:'';if(to_==='working')b.note='';lost='';wait(true);say('');net('Saving...');if(p)p.textContent='Saving...';
  var back=function(){net('');wait(false);if(p)p.textContent=was};
  api(b).then(function(r){if(took(r.list,++sent))asking=null;if(me!==turn){if(!r.ok){lost=ref+' was not saved. '+why(r);say('')}else if(!L.ref&&tab!=='num')paint();return}back();if(r.ok)return show(r);if(r.item)show(r,true);say(why(r),'bad')},
- function(){if(me!==turn){lost=ref+' was not saved. Check your internet, then open it again.';return say('')}back();say('Not saved. Check your internet, then tap again. Your note is still here.','bad');if(item&&item.wait)$('msg').appendChild(btn('Load the number again','b',function(){say('');load(turn,true)}))})}
+ function(){if(me!==turn){lost=ref+' was not saved. Check your internet, then open it again.';return say('')}back();say('Not saved. Check your internet, then tap again. Your words are still here.','bad');if(item&&item.wait)$('msg').appendChild(btn('Load the number again','b',function(){say('');load(turn,true)}))})}
 function linkTo(ref,x){return btn(x,'t',function(){var k=item.keys[ref];to(k&&L.key?'i='+ref+'&w='+encodeURIComponent(item.who)+'&k='+k:'i='+ref)})}
 function drop(name,kids){var d=el('details','','',[el('summary','',name),el('div','','',kids)]);return d}
 function pick(id,name,list){var s=el('select');s.id=id;list.forEach(function(o){var x=el('option','',o[1]);x.value=o[0];s.appendChild(x)});var l=el('label','',name);l.htmlFor=id;return[l,s]}
 /* quiet: the same item again with the newest facts. What the person typed or opened stays. */
 function show(r,quiet){
- var typed={},at=scrollY,on=document.activeElement&&document.activeElement.id;if(quiet&&item&&r.item&&item.ref===r.item.ref){if(JSON.stringify(item)===JSON.stringify(r.item))return;['note','to','type','about','area','area2'].forEach(function(i){if($(i))typed[i]=$(i).value});typed.open=[].map.call(document.querySelectorAll('main details'),function(d){return d.open&&d.firstChild.textContent.split('(')[0]})}else quiet=false;
+ var typed={},at=scrollY,on=document.activeElement&&document.activeElement.id;if(quiet&&item&&r.item&&item.ref===r.item.ref){if(JSON.stringify(item)===JSON.stringify(r.item))return;['note','answer','to','type','about','area','area2'].forEach(function(i){if($(i))typed[i]=$(i).value});typed.open=[].map.call(document.querySelectorAll('main details'),function(d){return d.open&&d.firstChild.textContent.split('(')[0]})}else quiet=false;
  if(r.moved!==undefined){put(btn('Open my list','b',function(){to('')}));say(r.moved||'This item moved to somebody else.','good');return}
  var v=item=r.item,o=v.open,h=el('h1','',v.type+' '+v.ref);h.tabIndex=-1;
  var said=el('p','said',v.words);said.dir='auto';
@@ -160,11 +160,15 @@ function show(r,quiet){
  if(v.part){put.apply(null,out.concat(el('p','','Loading the rest...')));scrollTo(0,0);return}
  if(v.same)out.push(el('div','msg','This is the same as '+v.same+'. The work is done there.'),linkTo(v.same,'Open '+v.same),r.me.viewer?null:btn('Not the same? Separate it','t',function(){act('apart')}));
  if(v.back)out.push(el('div','msg','This problem came back after we closed '+v.back+'.'),linkTo(v.back,'See what we did then'));
- if(v.contact||v.wait){var c=v.contact||'loading...',tel=/^[+0-9 ()-]{7,}$/.test(c),n=c.replace(/[^+0-9]/g,''),w=n.replace(/^\+|^00/,'').replace(/^920/,'92').replace(/^0/,'92').replace(/^3(\d{9})$/,'923$1'),hi='Hello, this is Malam Jabba Ski Resort. Thank you for your feedback'+(v.topicName?' about '+v.topicName:'')+' ('+v.ref+').\n\n\n\n'+(v.look?'If it is not solved, please tell us here: https://malamjabbaskiresort.com/feedback#c='+v.look:''),A=function(t,u){var a=el('a','',t);a.href=u;a.rel='noreferrer';return a};
-  out.push(el('section','card','',[el('div','in','',[el('p','',v.reply==='Wanted'?'The guest wants a reply. '+(tel||v.wait?'The guest\'s number: ':'The guest\'s contact: ')+c:'Guest: '+c),tel||v.wait?el('p','small','This is the guest\'s own number. Write your answer in the empty line, then come back here.'):null,
-   el('div','two','',v.wait?[el('i','','Call'),el('i','','WhatsApp')]:tel?[A('Call','tel:+'+w),A('WhatsApp','https://wa.me/'+w+'?text='+encodeURIComponent(hi))]:/^\S+@\S+$/.test(c)?[A('Write an email','mailto:'+c+'?subject='+encodeURIComponent('Your feedback to Malam Jabba Ski Resort')+'&body='+encodeURIComponent(hi))]:[]),
-   v.reply==='Wanted'?btn('I replied to the guest','b go',function(){act('replied')}):null,v.reply==='Wanted'?btn('Could not reach the guest','t',function(){act('lost')}):v.reply?btn('Not done? The guest still wants a reply','t',function(){act('want')}):null])]))}
- else if(v.locked)out.push(el('div','msg',v.reply==='Wanted'?'The guest wants a reply.':'The guest left a contact.'),btn('Sign in to see the number','b',function(){to('i='+v.ref)}));
+ if(v.contact||v.wait){
+  var c=v.contact||'loading...',mail=c.indexOf('@')>0,box=[],want=v.reply==='Wanted',ask=want||v.type==='Danger'&&!v.reply;
+  box.push(el('p','',want?'The guest wants a reply.':v.reply==='Replied'?'The guest has your answer.':'The guest left a contact.'));
+  if(ask&&v.can&&!L.key){var al=el('label','','Your answer to the guest'),an=el('textarea');an.id='answer';an.maxLength=600;an.dir='auto';an.value=v.ready;al.htmlFor='answer';
+   box.push(al,el('p','small',(v.ready?'This thank you is ready. Send it, or change it. ':'')+(mail?'It goes out by email.':'It goes out from the Resort\'s WhatsApp number, not from yours.')+' The guest sees: your feedback about '+v.about+', '+v.ref+'.'+(v.secret?' Do not write private details, other staff can read the chat.':'')),an,btn('Send to the guest','b go',function(){act('send',{text:an.value})}))}
+  box.push(el('p','small',(mail?'Email: ':'Number: ')+c+(mail?'':'. Urgent? Call from a Resort phone, never from your own.')));
+  if(want&&v.can)box.push(btn('I answered from a Resort phone','t',function(){act('replied')}),btn('Could not reach the guest','t',function(){act('lost')}));else if(v.reply&&v.can)box.push(btn('Write to the guest again','t',function(){act('want')}));
+  out.push(el('section','card','',[el('div','in','',box)]))}
+ else if(v.locked)out.push(el('div','msg',v.reply==='Wanted'?'The guest wants a reply.':'The guest left a contact.'),btn(v.reply==='Wanted'?'Sign in to answer the guest':'Sign in to see the number','b',function(){to('i='+v.ref)}));
  else if(v.reply==='Wanted')out.push(el('div','msg','The guest wants a reply. Only the owner sees the contact.'));
  if(r.me.viewer)o=false;
  var can=v.can;
@@ -173,11 +177,12 @@ function show(r,quiet){
   if(can&&v.type==='Comment'&&/good/i.test(v.overall)&&v.reply!=='Wanted')out.push(btn('Only kind words, nothing to do','b',function(){act('type',{type:'Praise'})}));
   if(can&&v.status==='New'&&v.type==='Danger')out.push(btn('I am working on it','b go',function(){act('working')}));
   if(!v.tell){
-  var l=el('label','',can?'What did you do, or what is next?':'What did you do about it?'),hint=el('p','small','Managers can read this. No guest names or numbers.'),n=el('textarea');n.id='note';n.maxLength=600;n.dir='auto';l.htmlFor='note';out.push(l,hint,n);
+  var l=el('label','',can?'What did you do, or what is next?':'What did you do about it?'),hint=el('p','small','Managers can read this. No guest names or numbers.'),n=el('textarea');n.id='note';n.maxLength=600;n.dir='auto';l.htmlFor='note';if(can&&v.answered&&v.reply!=='Wanted')l.textContent='Anything to add for the managers? You can leave it empty';
+  if(can&&v.reply==='Wanted'&&!L.key)out.push(drop('Write a note for the managers',[l,hint,n,btn('Save the note','b',function(){act('note')})]));else{out.push(l,hint,n);
   var need=can&&v.type==='Complaint'&&!v.area,ar=need?pick('area','What was it about?',[['','Choose an area']].concat(v.areas)):[],extra=function(f){return function(){act('close',{fixed:f,area:$('area')?$('area').value:''})}};
   if(can&&v.reply==='Wanted')out.push(btn('Save the note','b',function(){act('note')}),el('p','small','You can close it after the guest has a reply.'));
   else if(can)out.push.apply(out,ar.concat(btn('It is fixed, close it','b go',extra(true)),btn('Save the note, keep it open','b',function(){act('note')}),btn('Nothing to fix, close it','t',extra(false))));
-  else out.push(btn('Save the note for '+v.owner.split(' ')[0],'b go',function(){act('note')}));
+  else out.push(btn('Save the note for '+v.owner.split(' ')[0],'b go',function(){act('note')}))}
   }
  }else if(!v.same&&!r.me.viewer&&can){if(v.status==='Closed')out.push(btn('Not solved? Open it again','b',function(){act('open')}))}
  if((o||v.status==='No action needed'&&!r.me.viewer)&&can){
@@ -194,7 +199,7 @@ function show(r,quiet){
  out.push(el('h2','','What happened'),el('ol','log','',v.history.map(function(x){return el('li','','',[el('div','small',x.t+', '+x.who),el('div','',x.what.charAt(0).toUpperCase()+x.what.slice(1)),x.note?el('div','','"'+x.note+'"'):null])})));
  if(L.key)out.push(btn('Open my list','t',function(){to('')}));
  put.apply(null,out);
- if(quiet){['note','to','type','about','area','area2'].forEach(function(i){if(typed[i]&&$(i))$(i).value=typed[i]});document.querySelectorAll('main details').forEach(function(d){d.open=typed.open.indexOf(d.firstChild.textContent.split('(')[0])>=0});if(on&&$(on))$(on).focus({preventScroll:true});scrollTo(0,at);return}
+ if(quiet){['note','answer','to','type','about','area','area2'].forEach(function(i){if(typed[i]&&$(i))$(i).value=typed[i]});document.querySelectorAll('main details').forEach(function(d){d.open=typed.open.indexOf(d.firstChild.textContent.split('(')[0])>=0});if(on&&$(on))$(on).focus({preventScroll:true});scrollTo(0,at);return}
  if(kept&&$('note'))$('note').value=kept;kept='';if(r.say)say(r.say,'good');scrollTo(0,0);try{h.focus({preventScroll:true})}catch(e){}
 }
 /* ======== the list ======== */
