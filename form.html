@@ -127,7 +127,7 @@ var GF = {
       groups: [['Which one?', ['Chairlift', 'Zipline', 'Giant Swing', 'Slingshot', 'Snow tubing or sled', 'Another ride']],
                ['What was it about?', ['Waiting time', 'Opening times', 'Comfort', 'Length of ride']]] },
     { id: 'staff',  name: 'Staff', sev: 3, team: 'Commercial',
-      groups: [['Where do they work?', ['Ticket counter', 'Chairlift', 'Rides', 'Ski school', 'Food', 'Security', 'Not sure']]] },
+      groups: [['Where do they work?', ['Ticket counter', 'Chairlift', 'Rides', 'Ski school', 'Food', 'Gate or security', 'Not sure']]] },
     { id: 'clean',  name: 'Washrooms, seating, cleaning', sev: 3, team: 'Admin',
       groups: [['What was it about?', ['Cleanliness', 'Finding a washroom', 'Water and soap', 'Litter', 'Seating', 'Warm place to wait', 'Prayer place']]] },
     { id: 'ski',    name: 'Skiing and snow', sev: 3, team: 'Ski School',
@@ -153,7 +153,7 @@ function gfContact(v) {
   v = String(v || '').trim().replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) & 15); });
   if (/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;.]{2,}$/.test(v)) return v;
   var d = v.replace(/\D/g, '');
-  return /^\+?[\d\s().-]+$/.test(v) && d.length >= 9 && d.length <= 15 && !/^(\d)\1+$/.test(d) ? v : '';
+  return /^\+?[\d\s().-]+$/.test(v) && d.length >= 9 && d.length <= 15 && !(/^0?3\d/.test(d) && d.length !== (d[0] === '0' ? 11 : 10) || /^(00)?923/.test(d) && d.replace(/^00/, '').length !== 12) && !/^(\d)\1+$/.test(d) ? v : '';
 }
 
 </script>
@@ -164,15 +164,15 @@ function gfContact(v) {
 var ENDPOINT='https://script.google.com/macros/s/AKfycbw11RYvLFbJTEphPbbpzri3RvpIVdH6XSZAi_j_8jTvJOlqRmq2_9xglfUxT8XYc_o/exec'; /* web address of the Google script. Empty = test version */
 var MEDICAL=[['Hurt? Call the medical team','0344 1190337']];   /* from the live AI agent safety file. Test call needed before launch */
 /* --------------------------------------------------------- */
-var BOX='mjsrfb1:',DRAFT='mjsrdraft1',TAB='mjsrtab',KEEP=6*36e5,GUARD=600;
+var BOX='mjsrfb1:',DRAFT='mjsrdraft1',LAST='mjsrlast1',TAB='mjsrtab',KEEP=6*36e5,GUARD=600;
 var app=document.getElementById('app'),say=document.getElementById('say'),help=document.getElementById('help');
 var q=new URLSearchParams(location.search),board=(q.get('b')||'').toLowerCase();
 if(!Object.prototype.hasOwnProperty.call(GF.BOARDS,board))board='none';
 if(!ENDPOINT)document.getElementById('test').hidden=false;
 function rid(){var a=new Uint8Array(12);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
-function fresh(){return{id:rid(),rev:0,board:board,rating:'',topics:[],comment:'',wantReply:false,contact:'',sentComment:'',sentContact:'',sentTopics:'[]',done:false}}
+function fresh(){return{id:rid(),rev:0,board:board,rating:'',topics:[],comment:'',wantReply:false,contact:'',sentComment:'',sentContact:'',sentTopics:'[]',here:false,priv:false,done:false}}
 /* A = the answer. U = an urgent report not sent yet. R = ID of the last urgent report sent. G = the script said that its email went out */
-var A=fresh(),U={place:'',text:'',contact:''},R='',G=false,view='rate',from='rate',kept=false,last=Date.now(),lock=0,spot=[0],tapX=0,tapY=0;
+var A=fresh(),U={place:'',text:'',contact:''},R='',G=false,RT=null,view='rate',from='rate',kept=false,last=Date.now(),lock=0,spot=[0],tapX=0,tapY=0;
 
 /* ---- phone storage. If the phone does not allow it, everything still works until the page closes ---- */
 function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
@@ -186,19 +186,19 @@ try{for(var n=0;n<localStorage.length;n++){var k=localStorage.key(n);if(k.indexO
 function post(item){box[item.id]=item;set(BOX+item.id,item);fails={};if(busy&&item.urgent&&cancel)cancel();flush()}
 function tops(){return A.topics.map(function(t){return{id:t.id,mark:t.mark,about:t.about.slice()}})}
 function put(){A.rev++;A.was=A.was||A.done;A.sentTopics=JSON.stringify(tops());
-  post({id:A.id,rev:A.rev,board:A.board,rating:A.rating,topics:tops(),comment:A.sentComment,contact:A.sentContact,done:A.done,website:(document.getElementById('web')||{}).value||''})}
+  post({id:A.id,rev:A.rev,board:A.board,rating:A.rating,topics:tops(),comment:A.sentComment,contact:A.sentContact,here:!!A.sentHere,priv:!!A.sentPriv,done:A.done,website:(document.getElementById('web')||{}).value||''})}
 function flush(){
   clearTimeout(timer);if(busy)return paint();
   var ids=Object.keys(box).sort(function(a,b){return(fails[a]||0)-(fails[b]||0)||(box[b].urgent?1:0)-(box[a].urgent?1:0)});
   paint();if(!ids.length)return;
   var item=box[ids[0]],over=false,ctl=window.AbortController?new AbortController():null,cut=setTimeout(function(){end(false)},20000);busy=true;
-  function end(ok,quiet,mail){if(over)return;over=true;clearTimeout(cut);busy=false;cancel=null;if(ctl&&!ok)ctl.abort();if(quiet)return;
-    if(ok){fails={};if(item.id===R)G=mail===true;if(box[item.id]&&box[item.id].rev===item.rev){delete box[item.id];set(BOX+item.id,null)}save();flush()}
+  function end(ok,quiet,mail,j){if(over)return;over=true;clearTimeout(cut);busy=false;cancel=null;if(ctl&&!ok)ctl.abort();if(quiet)return;
+    if(ok){fails={};if(item.id===R){G=mail===true;if(j&&j.ref)RT={ref:j.ref,by:j.by||'',look:j.look}}if(j&&j.ref&&item.id===A.id&&!item.urgent){A.told={ref:j.ref,by:j.by||'',look:j.look}}if(j&&j.look){if(item.priv){var o=get(LAST);if(o&&o.look===j.look)set(LAST,null)}else set(LAST,{look:j.look,ref:j.ref,t:Date.now()})}told();if(box[item.id]&&box[item.id].rev===item.rev){delete box[item.id];set(BOX+item.id,null)}save();flush()}
     else{var f=fails[item.id]=(fails[item.id]||0)+1;paint();timer=setTimeout(flush,Object.keys(box).some(function(i){return!fails[i]})?0:Math.min(60000,2000*Math.pow(2,f)))}}
   cancel=function(){end(false,true)};
   if(!ENDPOINT){setTimeout(function(){if(over)return;if(!window.GF_TEST_FAIL)(window.GF_TEST_LOG=window.GF_TEST_LOG||[]).push(item);end(!window.GF_TEST_FAIL,false,window.GF_TEST_ALERT!==false)},60);return}
   fetch(ENDPOINT,{method:'POST',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'guestForm',answer:item}),signal:ctl?ctl.signal:undefined})
-    .then(function(r){return r.json()}).then(function(j){end(!!(j&&j.ok),false,j&&j.alert)}).catch(function(){end(false)});
+    .then(function(r){return r.json()}).then(function(j){end(!!(j&&j.ok),false,j&&j.alert,j)}).catch(function(){end(false)});
 }
 window.addEventListener('online',function(){fails={};flush()});
 document.addEventListener('visibilitychange',function(){
@@ -208,7 +208,7 @@ document.addEventListener('visibilitychange',function(){
 });
 
 /* ---- the draft. It comes back after a reload, and goes when the answer is finished and sent, or after six hours ---- */
-function unsent(){return A.comment.trim()!==A.sentComment.trim()||(A.wantReply?A.contact:'')!==A.sentContact}
+function unsent(){return A.comment.trim()!==A.sentComment.trim()||(A.wantReply?A.contact:'')!==A.sentContact||A.done&&(!!A.here!==!!A.sentHere||!!A.priv!==!!A.sentPriv)}
 function typed(){return!!(U.place||U.text||U.contact)}
 function save(){
   last=Date.now();var fin=A.done&&!box[A.id],rep=!!R&&(view==='reported'||!fin),a=fin?fresh():A;
@@ -226,6 +226,15 @@ function load(){
 }
 function restart(){if(!box[R])R='';A=fresh();U={place:'',text:'',contact:''};kept=false;from='rate';set(DRAFT,null);show('rate')}
 
+/* the number of the report, and by when we reply. It comes with the answer of the server */
+function told(){
+  var e=document.getElementById('told'),T=view==='reported'?RT:A.told;if(!e||!T)return;e.hidden=false;e.textContent='';
+  var c=el('section','card');c.appendChild(el('p','','Your number is '));c.firstChild.appendChild(el('b','',T.ref));
+  c.appendChild(el('p','',T.by?'A person will reply to you by '+T.by+', by phone, WhatsApp or email.':'A person will read it. You did not ask for a reply.'));
+  var hide=view!=='reported'&&A.sentPriv;c.appendChild(el('p','small',hide?'This phone does not keep it, so nobody finds it here. To come back later, keep the secret link.':'To see what happened, or to say that it is not solved, scan the same code again on this phone.'));
+  if(hide){var url='https://malamjabbaskiresort.com/feedback#c='+T.look,cb=btn('main soft','Copy the secret link',function(){var ok=function(){cb.textContent='Copied'},no=function(){var x=el('p','small',url);cb.parentNode.insertBefore(x,cb);cb.hidden=true};if(navigator.clipboard)navigator.clipboard.writeText(url).then(ok,no);else no()});cb.style.marginBottom='10px';c.appendChild(cb)}
+  c.appendChild(btn('main soft','See what happens with it',function(){lookAt(T.look)}));e.appendChild(c);
+}
 function note(e,x){if(e.textContent!==x)e.textContent=x}
 /* ---- telling the guest what happened. "Close this page" shows only after the server said yes ---- */
 function paint(){
@@ -239,7 +248,7 @@ function paint(){
   if(e.getAttribute('data-s')===st+id)return;e.setAttribute('data-s',st+id);
   c.className='done '+(view==='pick'?'slim ':'')+(st==='words'||st==='saved'?'wait':st);c.firstChild.textContent='';
   c.firstChild.appendChild(svg(st==='sent'?'<path d="M5 12.500l5 5L19.500 7"/>':st==='wait'||st==='words'||st==='saved'?'<path d="M12 5v8.500M12 18.500v.1"/>':'<path d="M6 12v.1M12 12v.1M18 12v.1"/>',3.4));
-  e.textContent=st==='sent'?(ENDPOINT?(rep?'Your report is sent. An email went to staff.':'Your answer is sent. You can close this page.'):rep?'Saved in this test only. Nobody at the Resort got it.':'Saved in this test. You can close this page.')
+  e.textContent=st==='sent'?(ENDPOINT?(rep?'Your report is sent. An email went to staff.':view==='pick'&&GF.RATINGS.indexOf(A.rating)>1?'Your mark is saved.':'Your answer is sent. You can close this page.'):rep?'Saved in this test only. Nobody at the Resort got it.':'Saved in this test. You can close this page.')
     :st==='saved'?(ENDPOINT?'Your report is saved. But no email went to staff yet. Tell a staff member now.':'Saved in this test only. No email went out. Tell a staff member now.')
     :st==='picked'?(ENDPOINT?'First answer sent. Now tap Next.':'Saved in this test. Now tap Next.')
     :st==='words'?'What you wrote is not sent yet. Tap Next, then Send.'
@@ -305,11 +314,33 @@ rate:function(d){
   var g=el('div','rate');g.setAttribute('role','group');g.setAttribute('aria-label','How was your visit?');
   GF.RATINGS.forEach(function(r,i){var b=btn(A.rating===r?'on':'','',function(){A.rating=r;put();show('pick')});b.appendChild(svg(FACE[i],1.7));b.appendChild(el('span','',r));g.appendChild(b)});
   d.appendChild(g);
+  var o=get(LAST);if(o&&o.look&&Date.now()-o.t<14*864e5&&!A.rating){var b2=btn('main soft','See your last report, '+o.ref,function(){lookAt(o.look)});b2.style.marginTop='22px';d.appendChild(b2)}else if(o&&!(Date.now()-o.t<14*864e5))set(LAST,null);
+},
+/* the guest's own report: what happened, and "it is not solved" */
+look:function(d){
+  back(d,LK.from||'rate');d.appendChild(el('h1','','Your report'));var b=el('div');d.appendChild(b);b.appendChild(el('p','','Loading...'));
+  var id=LK.id,ask=function(more){return fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'gfLook',id:id},more||{}))}).then(function(r){return r.json()})};
+  function fail(x,f){b.textContent='';b.appendChild(el('p','err',x)).setAttribute('role','alert');if(f)b.appendChild(btn('main soft','Try again',f))}
+  function get1(){b.textContent='';b.appendChild(el('p','','Loading...'));ask().then(function(j){if(view==='look')j.ok?paintLook(j):j.error==='gone'?fail('We do not have this report any more.'):fail('Could not load. Please try again.',get1)},function(){if(view==='look')fail('No internet. Please try again.',get1)})}
+  function paintLook(j,thanks){
+    b.textContent='';d.querySelector('h1').textContent='Your report '+j.ref;var c=el('section','card'),p=function(x){if(x)c.appendChild(el('p','',x))};b.appendChild(c);
+    if(thanks)p('Thank you. Your report is open again.');
+    p('We got it on '+j.sent+'.');
+    p(j.state==='done'?(j.fixed?'It was fixed':'It was finished')+(j.closed?' on '+j.closed:'')+'.':j.state==='work'?'Somebody is working on it.':'Nobody has started on it yet.');
+    p(j.reply==='done'?'We replied to you'+(j.replied?' on '+j.replied:'')+'.':j.reply==='lost'?'We tried to reach you, but we could not. You can write another number below.':j.reply==='want'?(j.late?'We are late with our reply. We are sorry. The managers know it.':'A person will reply to you by '+j.by+'.'):'');
+    var q=el('section','card'),l=el('label','t',j.state==='done'?'Not solved? Tell us':'Something to add?'),t=area('again',600,'',function(){e.hidden=true}),e=error('aerr'),go=btn('main gap',j.state==='done'?'It is not solved, open it again':'Send',function(){
+      var x=document.getElementById('again').value.trim();if(x.length<3){e.textContent='Please write a few words.';e.hidden=false;return}
+      go.disabled=true;go.textContent='Sending...';var bad=function(m){go.disabled=false;go.textContent='Send again';e.textContent=m;e.hidden=false};
+      ask({again:x}).then(function(k){k.ok?paintLook(k,true):bad(k.error==='many'?'You wrote several times already. Please talk to a staff member.':'Not sent. Please try again.')},function(){bad('No internet. Not sent. Please try again.')})});
+    l.htmlFor='again';q.appendChild(l);q.appendChild(t);q.appendChild(e);q.appendChild(go);b.appendChild(q);
+    b.appendChild(btn('main soft','Write about something else',function(){LK.id='';try{history.replaceState({v:'rate'},'',location.pathname+location.search)}catch(e){}restart()}));
+  }
+  get1();
 },
 pick:function(d){
   back(d,'rate');done(d,1);
-  d.appendChild(el('h2','','Want to tell us more?')).style.margin='0';
-  d.appendChild(el('p','small','Good or bad. Tap one or more.'));
+  d.appendChild(el('h2','',GF.RATINGS.indexOf(A.rating)>1?'What went wrong?':'Want to tell us more?')).style.margin='0';
+  d.appendChild(el('p','small',GF.RATINGS.indexOf(A.rating)>1?'Tap one or more. We read every answer.':'Good or bad. Tap one or more.'));
   var g=el('div','tiles'),n,hold=el('div','hold');
   /* After the first choice the button stays in view in a solid bar. The empty place it leaves lets every tile scroll clear of the bar */
   function bar(b){
@@ -333,20 +364,24 @@ tell:function(d){
   var real=GF.TOPICS.filter(function(t){return has(t.id)&&t.id!=='other'}),one=A.topics.length===1;
   real.sort(function(a,b){return(b.id==='safety')-(a.id==='safety')});
   d.appendChild(el('h1','',one?gfTopic(A.topics[0].id).name:A.topics.length?'Tell us a little more':'Tell us more')).id='h';
-  d.appendChild(el('p','small','Skip anything you like.')).style.marginBottom='14px';
+  if(real.length)d.appendChild(el('p','small','Skip anything you like.')).style.marginBottom='14px';
+  var hc=el('section','card');function hereCard(){hc.hidden=!(GF.RATINGS.indexOf(A.rating)>1||A.topics.some(function(t){return t.mark==='Okay'||t.mark==='Poor'}));if(hc.hidden)A.here=false}
   real.forEach(function(t){
     var x=has(t.id),c=el('section','card'),h=one?el('p','','How was it?'):el('h2','',t.name),s=el('div','seg'),more=el('div'),w;h.id='h-'+t.id;if(one)h.style.cssText='font-weight:600;margin-bottom:8px';c.appendChild(h);
     c.setAttribute('aria-labelledby',one?'h':h.id);s.setAttribute('role','group');s.setAttribute('aria-labelledby',(one?'h ':'')+h.id);
-    GF.MARKS.forEach(function(m){var b=btn('',m,function(){x.mark=x.mark===m?'':m;Array.prototype.forEach.call(s.children,function(k){k.setAttribute('aria-pressed',k.textContent===x.mark?'true':'false')});if(x.mark)more.hidden=false;if(w)w.hidden=x.mark==='Good';save()});b.setAttribute('aria-pressed',x.mark===m?'true':'false');s.appendChild(b)});
+    GF.MARKS.forEach(function(m){var b=btn('',m,function(){x.mark=x.mark===m?'':m;Array.prototype.forEach.call(s.children,function(k){k.setAttribute('aria-pressed',k.textContent===x.mark?'true':'false')});if(x.mark)more.hidden=false;hereCard();if(w)w.hidden=x.mark==='Good';save()});b.setAttribute('aria-pressed',x.mark===m?'true':'false');s.appendChild(b)});
     c.appendChild(s);
-    if(t.id==='safety'){w=el('div','warn');w.hidden=x.mark==='Good';w.appendChild(el('p','','If anyone is in danger now, tell the nearest staff member.'));w.appendChild(btn('','Danger or injury? Tap here',danger));c.appendChild(w)}
+    if(t.id==='safety'){w=el('div','warn');w.hidden=x.mark==='Good';w.appendChild(el('p','','If anyone is in danger now, tell the nearest staff member.')).style.margin='0';c.appendChild(w)}
     more.hidden=!x.mark&&!x.about.length;c.appendChild(more);
     t.groups.forEach(function(gr){var f=el('fieldset'),w=el('div','chips');f.appendChild(el('legend','',gr[0]));
       gr[1].forEach(function(o){w.appendChild(chip('checkbox','',o,x.about.indexOf(o)>=0,function(on){var k=x.about.indexOf(o);if(on&&k<0)x.about.push(o);if(!on&&k>=0)x.about.splice(k,1)}))});
       f.appendChild(w);more.appendChild(f)});
     d.appendChild(c)});
   var c=el('section','card'),l=el('label','t',real.length&&!has('other')?'Anything to add?':'What would you like to tell us?');l.htmlFor='comment';
-  c.appendChild(l);c.appendChild(area('comment',1500,A.comment,function(v){A.comment=v}));d.appendChild(c);
+  c.appendChild(l);c.appendChild(area('comment',1500,A.comment,function(v){A.comment=v;var n=document.getElementById('ns');if(n)n.hidden=!v.trim()}));d.appendChild(c);
+  function tick(id,words,on,f){var l=el('label','tick'),i=document.createElement('input');i.type='checkbox';i.id=id;i.checked=on;i.onchange=function(){f(i.checked);save()};l.appendChild(i);l.appendChild(el('span','',words));return l}
+  var hn=el('p','small','Staff get this at once. For the fastest help, also tell the nearest staff member.');hn.hidden=!A.here;
+  hc.appendChild(tick('here','I am still at the Resort now',A.here,function(v){A.here=v;hn.hidden=!v}));hc.appendChild(hn);hereCard();d.appendChild(hc);
   var r=el('section','card'),tk=el('label','tick'),cb=document.createElement('input'),more=el('div'),cl=el('label','t','Your phone, WhatsApp or email'),ci=document.createElement('input'),er=error('cerr'),use=el('p','small','We use this only to reply to you about this feedback.');
   cb.type='checkbox';cb.id='reply';cb.checked=A.wantReply;tk.appendChild(cb);tk.appendChild(el('span','','I would like a reply'));
   ci.type='text';ci.id=cl.htmlFor='contact';ci.maxLength=120;ci.value=A.contact;ci.autocomplete='tel';ci.setAttribute('aria-describedby','cerr use');use.id='use';
@@ -354,23 +389,26 @@ tell:function(d){
   more.appendChild(cl);more.appendChild(er);more.appendChild(ci);more.appendChild(use);more.hidden=!A.wantReply;
   cb.onchange=function(){A.wantReply=cb.checked;more.hidden=!cb.checked;er.hidden=true;save();if(cb.checked)see(ci)};
   r.appendChild(tk);r.appendChild(more);d.appendChild(r);
+  var sc=el('section','card'),sn=el('p','small','For example theft, injury or harassment. In danger now? Use the red button at the top.');sc.appendChild(tick('priv','This is serious or private. Only managers should read it',A.priv,function(v){A.priv=v}));sc.appendChild(sn);d.insertBefore(sc,r);
   var hp=el('div','hp');hp.setAttribute('aria-hidden','true');var w=document.createElement('input');w.id='web';w.tabIndex=-1;w.autocomplete='off';hp.appendChild(w);d.appendChild(hp);
+  var ns=el('p','small','Not sent yet. Tap Send.');ns.id='ns';ns.style.margin='0 0 8px';ns.hidden=!A.comment.trim();d.appendChild(ns);
   d.appendChild(btn('main','Send',function(){
     var v=gfContact(A.contact);
     if(A.wantReply&&!v){er.textContent=A.contact.trim()?'Please check this. Write one number or one email.':'Add a number or email, or take the tick away.';er.hidden=false;see(ci);return}
     if(A.wantReply)A.contact=v;
-    A.sentComment=A.comment;A.sentContact=A.wantReply?A.contact:'';A.done=true;put();show('end')}));
+    A.told=null;A.sentHere=A.here;A.sentPriv=A.priv;A.sentComment=A.comment;A.sentContact=A.wantReply?A.contact:'';A.done=true;put();show('end')}));
 },
 end:function(d){
   done(d);
-  if(A.sentContact){var c=el('section','card');c.appendChild(el('p','','Please check your contact. We use it only to reply to you.'));c.appendChild(el('p','num',A.sentContact));c.appendChild(btn('main soft gap','Change it',function(){edit('contact')}));d.appendChild(c)}
-  d.appendChild(btn('main soft','Add something',function(){edit('comment')}));
+  var t=el('div');t.id='told';t.hidden=true;d.appendChild(t);
+  if(A.sentContact){var c=el('section','card');c.appendChild(el('p','','We will reply to:'));c.appendChild(el('p','num',A.sentContact));c.appendChild(el('p','small','We use it only for this reply.'));d.appendChild(c)}
+  d.appendChild(btn('main soft','Change or add something',function(){edit(A.sentContact?'contact':'comment')}));setTimeout(told,0);
 },
 urgent:function(d){
   back(d,from);
   var n=el('div','now');n.appendChild(el('h1','','Tell the nearest staff member now'));n.appendChild(el('p','','For any danger, even if nobody is hurt.'));d.appendChild(n);
   d.appendChild(el('p','near',A.board==='inn'||A.board==='pc'?'Nobody near? Go to hotel reception.':'Nobody near? Go to the ticket counter or the chairlift.'));
-  medical(d);d.appendChild(btn('main soft','You can also write to us',function(){lock=Date.now()+GUARD;var h=document.getElementById('write');h.focus({preventScroll:true});h.parentNode.scrollIntoView({block:'start'})})).id='jump';
+  medical(d);
   d.appendChild(el('p','small','The medical team is at the Resort during opening hours.')).style.marginBottom='18px';
   var c=el('section','card'),f=el('fieldset'),w=el('div','chips'),e=error('uerr'),l=el('label','t','What happened?'),cl=el('label','t','Your phone number'),ci=document.createElement('input'),ce=error('ucerr'),told=false;
   var wh=el('h2','','Write to us');wh.id='write';wh.tabIndex=-1;wh.style.cssText='margin-bottom:6px;outline:0';c.appendChild(wh);
@@ -385,24 +423,28 @@ urgent:function(d){
     /* a wrong number is asked about once. It never stops a safety report */
     if(U.contact.trim()&&!gfContact(U.contact)&&!told){told=true;ce.textContent='Please check this number. Or press send again.';ce.hidden=false;see(ci);return}
     R=rid();var item={id:R,rev:1,board:A.board,urgent:true,urgentPlace:U.place,urgentText:U.text,contact:gfContact(U.contact)||U.contact.trim(),done:true};
-    G=false;U={place:'',text:'',contact:''};post(item);show('reported')}));d.appendChild(c);
+    G=false;RT=null;U={place:'',text:'',contact:''};post(item);show('reported')}));d.appendChild(c);
 },
 reported:function(d){
   done(d);
   d.appendChild(el('p','','Please also tell the nearest staff member now. Nobody watches this form all the time.'));
-  medical(d);
+  medical(d);var t=el('div');t.id='told';t.hidden=true;d.appendChild(t);setTimeout(told,0);
   d.appendChild(btn('main soft gap','Go back to the form',function(){show(from)}));
 }};
+var LK={id:'',from:'rate'};
+function lookAt(id){LK={id:id,from:view};show('look')}
 function edit(id){A.done=false;show('tell');see(document.getElementById(id))}
 function danger(){if(view!=='reported')from=view;show('urgent')}
 help.onclick=danger;
 window.addEventListener('popstate',function(e){
   var v=e.state&&V[e.state.v]?e.state.v:'rate';
   if(v==='reported'?!R:v!=='urgent'&&!A.rev&&!unsent())v='rate';   /* nothing sent yet, so never say that it is */
+  if(v==='look'&&!LK.id)v='rate';
   if(v==='end'&&!A.done)v='tell';
   show(v,true)});
 Object.keys(box).forEach(function(i){if(box[i].urgent)R=i});
-load();try{history.scrollRestoration='manual';history.replaceState({v:view},'')}catch(e){}
+load();if(view==='look')view='rate';var hc0=/[#&]c=([a-z0-9]{16,60})/.exec(location.hash);if(hc0){LK={id:hc0[1],from:'rate'};view='look'}
+try{history.scrollRestoration='manual';history.replaceState({v:view},'')}catch(e){}
 show(view,true);lock=0;
 if(kept){var kn=el('section','card');kn.id='kept';kn.appendChild(el('p','','We kept your answers from before.'));kn.appendChild(btn('main soft','Start again',restart));app.firstChild.insertBefore(kn,app.firstChild.firstChild)}
 if(Object.keys(box).length)flush();
